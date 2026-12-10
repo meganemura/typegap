@@ -25,3 +25,15 @@ class Shop
   def twice: () -> (String | String)
   def run: () -> void
 end
+
+class Order
+  class Id
+  end
+  attr_reader id: Integer
+end
+
+class Ledger
+  attr_reader order_id: Integer
+  def find: (Integer order_id) -> void
+  def lookup: (order_id: Integer?) -> void
+end

@@ -34,3 +34,7 @@ sig/shop.rbs:22:3: GetterSetterMismatch: `size` returns `Integer` but `size=` ta
 sig/shop.rbs:23:3: UnnecessaryTypeParameter: `pick` declares `[T]` but uses it 1 time(s); it ties nothing together, so `untyped` or `top` says the same
 sig/shop.rbs:24:20: RedundantTypeConstituents: `String | untyped` contains `untyped`, so the whole union is untyped
 sig/shop.rbs:25:21: RedundantTypeConstituents: `String | String` lists String twice
+sig/shop.rbs:32:3: BareIntegerId: `id` is `Integer`, but the project has `Order::Id` for this id; a bare Integer lets another table's id in
+sig/shop.rbs:36:3: BareIntegerId: `order_id` is `Integer`, but the project has `Order::Id` for this id; a bare Integer lets another table's id in
+sig/shop.rbs:37:14: BareIntegerId: `order_id` is `Integer`, but the project has `Order::Id` for this id; a bare Integer lets another table's id in
+sig/shop.rbs:38:26: BareIntegerId: `order_id` is `Integer?`, but the project has `Order::Id` for this id; a bare Integer lets another table's id in

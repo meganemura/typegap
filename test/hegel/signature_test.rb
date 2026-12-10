@@ -49,4 +49,24 @@ class SignatureTest < Minitest::Test
       assert_equal read != write, found.any? { _1.rule == "GetterSetterMismatch" }
     end
   end
+
+  def test_an_id_is_reported_exactly_when_it_is_a_bare_integer_and_its_id_type_exists
+    Hegel.test(**SETTINGS) do |tc|
+      name = tc.draw(sampled_from(%w[order_id user_id id note]))
+      type = tc.draw(sampled_from(%w[Integer Integer? String Order::Id]))
+      has_id_type = tc.draw(booleans)
+      member =
+        case tc.draw(sampled_from(%w[positional keyword return attribute]))
+        when "positional" then "def m: (#{type} #{name}) -> void"
+        when "keyword" then "def m: (#{name}: #{type}) -> void"
+        when "return" then "def #{name}: () -> #{type}"
+        else "attr_reader #{name}: #{type}"
+        end
+      id_type = has_id_type ? "  class Id\n  end\n" : ""
+      found = findings("class Order\n#{id_type}  #{member}\nend\n")
+
+      expected = has_id_type && %w[Integer Integer?].include?(type) && %w[order_id id].include?(name)
+      assert_equal expected, found.any? { _1.rule == "BareIntegerId" }, member
+    end
+  end
 end

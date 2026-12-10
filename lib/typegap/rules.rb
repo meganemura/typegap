@@ -34,6 +34,7 @@ module Typegap
       Rule.new("RedundantTypeConstituents", "no-redundant-type-constituents, no-duplicate-type-constituents", true),
       Rule.new("UnnecessaryTypeParameter", "no-unnecessary-type-parameters", true),
       Rule.new("GetterSetterMismatch", "related-getter-setter-pairs", true),
+      Rule.new("BareIntegerId", "none: branded id types, which TypeScript code writes by hand", true),
       Rule.new("UntypedCall", "no-unsafe-call, no-unsafe-member-access", false)
     ].freeze #: Array[Rule]
 

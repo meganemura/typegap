@@ -24,3 +24,12 @@ end
 # whenever two members share it.
 class Pair < Struct[Integer | Integer]
 end
+
+# An id with its own type, and ids the project has no type for.
+class Ticket
+  class Id
+  end
+  attr_reader id: Id
+  def owner: (Integer user_id) -> void
+  def last_ticket_id: () -> Integer
+end

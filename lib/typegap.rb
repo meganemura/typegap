@@ -30,8 +30,10 @@ module Typegap
       found.concat(SourceCheck.new(path, typing, builder, rules).findings)
     end
     if paths.empty?
-      project.own_signature_paths.each do |path|
-        found.concat(SignatureCheck.new(path, File.read(File.join(project.root, path)), rules).findings)
+      texts = project.own_signature_paths.to_h { [_1, File.read(File.join(project.root, _1))] }
+      declared = texts.values.flat_map { SignatureCheck.declared_names(_1) }
+      texts.each do |path, text|
+        found.concat(SignatureCheck.new(path, text, rules, declared: declared).findings)
       end
     end
     found.sort_by(&:sort_key)

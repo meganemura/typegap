@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- BareIntegerId, a new default rule: an `id` or `*_id` typed `Integer` in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).
+
 ## [0.1.0] - 2026-11-16
 
 First release. typegap reports where a Ruby project's RBS types and its code disagree, on the typing Steep infers.

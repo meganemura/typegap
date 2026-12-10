@@ -4,15 +4,27 @@ module Typegap
   # The rules that read one signature file, as written or as rbs-inline
   # writes it. They report a type that says less than it seems to: a union
   # that `untyped` swallows, a type parameter that ties nothing together, a
-  # getter and a setter that disagree.
+  # getter and a setter that disagree, an id typed as a bare Integer where
+  # the project has an id type for it.
   #
   # It reads the file's declarations only. It does not resolve names, so it
-  # needs no environment.
+  # needs no environment: the names of the project's own classes come in as
+  # a list.
   class SignatureCheck
+    INTEGER: Array[String]
+
+    # Every class and module a signature text declares, by its full name
+    # without a leading `::`.
+    #
+    # @rbs text: String
+    # : (String) -> Array[String]
+    def self.declared_names: (String) -> Array[String]
+
     # @rbs path: String
     # @rbs text: String
     # @rbs rules: Array[String]
-    def initialize: (String path, String text, Array[String] rules) -> void
+    # @rbs declared: Array[String]?
+    def initialize: (String path, String text, Array[String] rules, ?declared: Array[String]?) -> void
 
     # A file RBS cannot parse has no findings: `steep check` reports it.
     # : () -> Array[Finding]
@@ -33,6 +45,25 @@ module Typegap
     # @rbs member: untyped
     # : (untyped) -> void
     def member: (untyped) -> void
+
+    # @rbs member: untyped
+    # @rbs function: untyped
+    # : (untyped, untyped) -> void
+    def bare_ids: (untyped, untyped) -> void
+
+    # Silent unless the project declares the id type, so a project that has
+    # no id types is never told to make them.
+    # @rbs location: untyped
+    # @rbs name: String
+    # @rbs type: untyped
+    # : (untyped, String, untyped) -> void
+    def bare_id: (untyped, String, untyped) -> void
+
+    # `order_id` looks for `Order::Id` or `OrderId`, and `id` for `<this class>::Id`,
+    # in any namespace.
+    # @rbs name: String
+    # : (String) -> String?
+    def id_type_for: (String) -> String?
 
     # @rbs type: untyped
     # : (untyped) -> void

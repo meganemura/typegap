@@ -5,18 +5,46 @@ module Typegap
   # The rules that read one signature file, as written or as rbs-inline
   # writes it. They report a type that says less than it seems to: a union
   # that `untyped` swallows, a type parameter that ties nothing together, a
-  # getter and a setter that disagree.
+  # getter and a setter that disagree, an id typed as a bare Integer where
+  # the project has an id type for it.
   #
   # It reads the file's declarations only. It does not resolve names, so it
-  # needs no environment.
+  # needs no environment: the names of the project's own classes come in as
+  # a list.
   class SignatureCheck
+    INTEGER = %w[Integer ::Integer].freeze #: Array[String]
+
+    # Every class and module a signature text declares, by its full name
+    # without a leading `::`.
+    #
+    # @rbs text: String
+    #: (String) -> Array[String]
+    def self.declared_names(text)
+      _, _, decls = RBS::Parser.parse_signature(text)
+      names = [] #: Array[String]
+      walk = lambda do |decl, prefix|
+        next unless decl.is_a?(RBS::AST::Declarations::Class) || decl.is_a?(RBS::AST::Declarations::Module)
+
+        name = [prefix, decl.name.to_s.delete_prefix("::")].compact.join("::")
+        names << name
+        decl.members.each { walk.(_1, name) }
+      end
+      decls.each { walk.(_1, nil) }
+      names
+    rescue RBS::ParsingError
+      []
+    end
+
     # @rbs path: String
     # @rbs text: String
     # @rbs rules: Array[String]
-    def initialize(path, text, rules) #: void
+    # @rbs declared: Array[String]?
+    def initialize(path, text, rules, declared: nil) #: void
       @path = path
       @text = text
       @rules = rules
+      @declared = declared || SignatureCheck.declared_names(text)
+      @namespace = [] #: Array[String]
       @found = [] #: Array[Finding]
     end
 
@@ -47,9 +75,11 @@ module Typegap
     def decl(decl)
       case decl
       when RBS::AST::Declarations::Class, RBS::AST::Declarations::Module, RBS::AST::Declarations::Interface
+        @namespace.push(decl.name.to_s.delete_prefix("::"))
         decl.members.each { member(_1) }
         getter_setter(decl)
         decl.members.each { decl(_1) if _1.is_a?(RBS::AST::Declarations::Base) }
+        @namespace.pop
       when RBS::AST::Declarations::TypeAlias, RBS::AST::Declarations::Constant, RBS::AST::Declarations::Global
         each_type(decl.type)
       end
@@ -65,13 +95,65 @@ module Typegap
           # MethodType#each_type walks the block's types too.
           method_type.each_type { each_type(_1) }
           type_params(member, method_type)
+          bare_ids(member, method_type.type)
         end
       when RBS::AST::Members::Attribute, RBS::AST::Members::InstanceVariable,
            RBS::AST::Members::ClassInstanceVariable, RBS::AST::Members::ClassVariable
         each_type(member.type)
+        bare_id(member.location, member.name.to_s.delete_prefix("@"), member.type) if member.is_a?(RBS::AST::Members::Attribute)
       when RBS::AST::Members::Include, RBS::AST::Members::Extend, RBS::AST::Members::Prepend
         member.args.each { each_type(_1) }
       end
+    end
+
+    # @rbs member: untyped
+    # @rbs function: untyped
+    #: (untyped, untyped) -> void
+    def bare_ids(member, function)
+      return unless function.is_a?(RBS::Types::Function)
+
+      positionals = function.required_positionals + function.optional_positionals + function.trailing_positionals
+      positionals.each { bare_id(_1.location || member.location, _1.name.to_s, _1.type) if _1.name }
+      function.required_keywords.merge(function.optional_keywords).each do |name, param|
+        bare_id(param.location || member.location, name.to_s, param.type)
+      end
+      bare_id(member.location, member.name.to_s, function.return_type)
+    end
+
+    # Silent unless the project declares the id type, so a project that has
+    # no id types is never told to make them.
+    # @rbs location: untyped
+    # @rbs name: String
+    # @rbs type: untyped
+    #: (untyped, String, untyped) -> void
+    def bare_id(location, name, type)
+      return unless name == "id" || name.end_with?("_id")
+
+      plain = type.is_a?(RBS::Types::Optional) ? type.type : type
+      return unless plain.is_a?(RBS::Types::ClassInstance) && plain.args.empty? && INTEGER.include?(plain.name.to_s)
+
+      id_type = id_type_for(name) or return
+      add(location, "BareIntegerId",
+          "`#{name}` is `#{type}`, but the project has `#{id_type}` for this id; a bare Integer lets another table's id in")
+    end
+
+    # `order_id` looks for `Order::Id` or `OrderId`, and `id` for `<this class>::Id`,
+    # in any namespace.
+    # @rbs name: String
+    #: (String) -> String?
+    def id_type_for(name)
+      candidates =
+        if name == "id"
+          ["#{@namespace.join("::")}::Id"]
+        else
+          base = name.delete_suffix("_id").split("_").map(&:capitalize).join
+          ["#{base}::Id", "#{base}Id"]
+        end
+      candidates.each do |candidate|
+        found = @declared.find { _1 == candidate || _1.end_with?("::#{candidate}") }
+        return found if found
+      end
+      nil
     end
 
     # @rbs type: untyped
