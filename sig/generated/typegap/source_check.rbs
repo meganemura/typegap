@@ -95,6 +95,8 @@ module Typegap
     # : (String, Symbol) -> String?
     def method_owner: (String, Symbol) -> String?
 
+    # An alias such as `class Count = ::Integer` resolves to the class it names,
+    # because ancestor lists hold only real class names.
     # @rbs node: untyped
     # : (untyped) -> String?
     def const_name: (untyped) -> String?

@@ -7,10 +7,13 @@ class Item
   def to_s = name
 end
 
+Count = Integer
+
 class Clean
-  attr_reader :status, :name, :note, :flag, :items, :table, :numbers
+  attr_reader :status, :name, :note, :flag, :items, :table, :numbers, :key
 
   def initialize
+    @key = 1
     @status = :open
     @name = ""
     @note = nil
@@ -42,6 +45,11 @@ class Clean
     end
     case note
     when String then note
+    end
+    # A `when` that names a class through an alias handles that class.
+    case key
+    when Count then 1
+    when Symbol then 2
     end
     sorted = numbers.sort
     by_size = items.sort_by(&:size)

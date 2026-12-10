@@ -187,11 +187,13 @@ module Typegap
       instance_definition(type_name)&.methods&.[](method)&.defined_in&.to_s
     end
 
+    # An alias such as `class Count = ::Integer` resolves to the class it names,
+    # because ancestor lists hold only real class names.
     # @rbs node: untyped
     #: (untyped) -> String?
     def const_name(node)
       type = raw_type(node)
-      type.is_a?(Steep::AST::Types::Name::Singleton) ? type.name.to_s : nil
+      type.is_a?(Steep::AST::Types::Name::Singleton) ? @builder.env.normalize_module_name(type.name).to_s : nil
     end
 
     # --- nil and conditions ---

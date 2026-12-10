@@ -4,7 +4,10 @@ class Item
   def to_s: () -> String
 end
 
+class Count = ::Integer
+
 class Clean
+  attr_reader key: Integer | Symbol
   attr_reader status: :open | :closed
   attr_reader name: String
   attr_reader note: String?

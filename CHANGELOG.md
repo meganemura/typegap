@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - BareId, a new default rule: an `id` or `*_id` typed `Integer` or `String` (a UUID) in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).
+- A class alias (`class Count = ::Integer`) now stands for the class it names. CaseExhaustiveness no longer reports a member that a `when Count` handles, and UnnecessaryTypeCheck now reads `Count === value`.
 
 ## [0.1.0] - 2026-11-16
 
