@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    typegap (0.1.0)
+    typegap (0.2.0)
       steep (>= 2.1.0, < 2.2)
 
 GEM
