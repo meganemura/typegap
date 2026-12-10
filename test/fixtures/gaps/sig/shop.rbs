@@ -37,3 +37,9 @@ class Ledger
   def find: (Integer order_id) -> void
   def lookup: (order_id: Integer?) -> void
 end
+
+class Customer
+  class Id
+  end
+  def find: (String customer_id) -> void
+end

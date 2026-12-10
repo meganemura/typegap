@@ -4,14 +4,15 @@ module Typegap
   # The rules that read one signature file, as written or as rbs-inline
   # writes it. They report a type that says less than it seems to: a union
   # that `untyped` swallows, a type parameter that ties nothing together, a
-  # getter and a setter that disagree, an id typed as a bare Integer where
+  # getter and a setter that disagree, an id typed as a bare Integer or String where
   # the project has an id type for it.
   #
   # It reads the file's declarations only. It does not resolve names, so it
   # needs no environment: the names of the project's own classes come in as
   # a list.
   class SignatureCheck
-    INTEGER: Array[String]
+    # A UUID id is a String, so a bare String mixes ids as a bare Integer does.
+    BARE: Array[String]
 
     # Every class and module a signature text declares, by its full name
     # without a leading `::`.

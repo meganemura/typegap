@@ -50,10 +50,10 @@ class SignatureTest < Minitest::Test
     end
   end
 
-  def test_an_id_is_reported_exactly_when_it_is_a_bare_integer_and_its_id_type_exists
+  def test_an_id_is_reported_exactly_when_it_is_a_bare_integer_or_string_and_its_id_type_exists
     Hegel.test(**SETTINGS) do |tc|
       name = tc.draw(sampled_from(%w[order_id user_id id note]))
-      type = tc.draw(sampled_from(%w[Integer Integer? String Order::Id]))
+      type = tc.draw(sampled_from(%w[Integer Integer? String String? ::String Symbol Order::Id]))
       has_id_type = tc.draw(booleans)
       member =
         case tc.draw(sampled_from(%w[positional keyword return attribute]))
@@ -65,8 +65,8 @@ class SignatureTest < Minitest::Test
       id_type = has_id_type ? "  class Id\n  end\n" : ""
       found = findings("class Order\n#{id_type}  #{member}\nend\n")
 
-      expected = has_id_type && %w[Integer Integer?].include?(type) && %w[order_id id].include?(name)
-      assert_equal expected, found.any? { _1.rule == "BareIntegerId" }, member
+      expected = has_id_type && %w[Integer Integer? String String? ::String].include?(type) && %w[order_id id].include?(name)
+      assert_equal expected, found.any? { _1.rule == "BareId" }, member
     end
   end
 end

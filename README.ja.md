@@ -5,7 +5,7 @@ typegap は、Ruby プロジェクトの RBS の型とコードが食い違っ�
 Steep は型を破るコードを報告します。
 typegap は、型から見て要らない、ありえない、使い方を誤りやすいコードを報告します。
 たとえば、型が nil にならないと言っている値への `&.`、union の一部を取りこぼした `case`、比べられない要素の `sort` です。
-BareIntegerId 以外のルールは [typescript-eslint](https://typescript-eslint.io/rules/) の型を使うルールを移したものです。
+BareId 以外のルールは [typescript-eslint](https://typescript-eslint.io/rules/) の型を使うルールを移したものです。
 どのルールも、型は自分で推論せず Steep が推論したものを読みます。
 
 RBS で型を書いたコードでは、見つかるものの多くは死んだコードではなく、型とコードのすき間です。
@@ -48,7 +48,7 @@ $ bundle exec typegap --rules           # 全ルールと、元にした typescr
 UntypedCall だけは既定で止めています。
 多くのプロジェクトでは件数が多すぎて一覧として読めないので、型がどこで途切れているかを見たいときに `--only UntypedCall` で動かします。
 
-BareIntegerId は、sig で `id` や `*_id` が `Integer` のままの場所を報告します。
+BareId は、sig で `id` や `*_id` が `Integer` か `String`(UUID)のままの場所を報告します。
 プロジェクトがその ID の型(`order_id` なら `Order::Id` か `OrderId`、`id` ならそのクラスの `Id`)を宣言しているときだけ報告します。
 ID の型をまだ持たないプロジェクトには何も言いません。
 

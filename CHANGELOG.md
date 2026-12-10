@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- BareIntegerId, a new default rule: an `id` or `*_id` typed `Integer` in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).
+- BareId, a new default rule: an `id` or `*_id` typed `Integer` or `String` (a UUID) in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).
 
 ## [0.1.0] - 2026-11-16
 

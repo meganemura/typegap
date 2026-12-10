@@ -5,14 +5,15 @@ module Typegap
   # The rules that read one signature file, as written or as rbs-inline
   # writes it. They report a type that says less than it seems to: a union
   # that `untyped` swallows, a type parameter that ties nothing together, a
-  # getter and a setter that disagree, an id typed as a bare Integer where
+  # getter and a setter that disagree, an id typed as a bare Integer or String where
   # the project has an id type for it.
   #
   # It reads the file's declarations only. It does not resolve names, so it
   # needs no environment: the names of the project's own classes come in as
   # a list.
   class SignatureCheck
-    INTEGER = %w[Integer ::Integer].freeze #: Array[String]
+    # A UUID id is a String, so a bare String mixes ids as a bare Integer does.
+    BARE = %w[Integer ::Integer String ::String].freeze #: Array[String]
 
     # Every class and module a signature text declares, by its full name
     # without a leading `::`.
@@ -130,11 +131,12 @@ module Typegap
       return unless name == "id" || name.end_with?("_id")
 
       plain = type.is_a?(RBS::Types::Optional) ? type.type : type
-      return unless plain.is_a?(RBS::Types::ClassInstance) && plain.args.empty? && INTEGER.include?(plain.name.to_s)
+      return unless plain.is_a?(RBS::Types::ClassInstance) && plain.args.empty? && BARE.include?(plain.name.to_s)
 
       id_type = id_type_for(name) or return
-      add(location, "BareIntegerId",
-          "`#{name}` is `#{type}`, but the project has `#{id_type}` for this id; a bare Integer lets another table's id in")
+      bare = plain.name.to_s.delete_prefix("::")
+      add(location, "BareId",
+          "`#{name}` is `#{type}`, but the project has `#{id_type}` for this id; a bare #{bare} lets another table's id in")
     end
 
     # `order_id` looks for `Order::Id` or `OrderId`, and `id` for `<this class>::Id`,

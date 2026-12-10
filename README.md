@@ -4,7 +4,7 @@ typegap finds the places where a Ruby project's RBS types and its code disagree.
 
 Steep reports code that breaks its types.
 typegap reports code that its types make unnecessary, impossible, or easy to misuse: a `&.` on a value the type says is never nil, a `case` that misses a member of a union, a `sort` on elements that cannot compare.
-Each rule but BareIntegerId ports a type-aware rule of [typescript-eslint](https://typescript-eslint.io/rules/), and every rule reads the types Steep infers instead of inferring its own.
+Each rule but BareId ports a type-aware rule of [typescript-eslint](https://typescript-eslint.io/rules/), and every rule reads the types Steep infers instead of inferring its own.
 
 In a codebase typed with RBS, most findings are a gap between the type and the code, not dead code.
 When `x&.name` is reported because `x` is typed as never nil, either the `&.` is not needed or the type says too much.
@@ -69,14 +69,14 @@ $ bundle exec typegap --rules           # every rule and the typescript-eslint r
 | RedundantTypeConstituents | `String \| untyped`, `String \| String`, `bool \| true`, `String??` in a signature | no-redundant-type-constituents |
 | UnnecessaryTypeParameter | a method type parameter used once | no-unnecessary-type-parameters |
 | GetterSetterMismatch | a getter and a setter of the same name with different types | related-getter-setter-pairs |
-| BareIntegerId | an `id` or `*_id` typed `Integer` in a signature when the project declares its id type (`Order::Id` or `OrderId` for `order_id`, `<class>::Id` for `id`) | none: TypeScript code brands its id types by hand |
+| BareId | an `id` or `*_id` typed `Integer` or `String` (a UUID) in a signature when the project declares its id type (`Order::Id` or `OrderId` for `order_id`, `<class>::Id` for `id`) | none: TypeScript code brands its id types by hand |
 | UntypedCall (off by default) | each call on `untyped` | no-unsafe-call |
 
 UntypedCall reports too much to read as a list in most projects.
 Run it with `--only UntypedCall` to see where the types run out.
 
-BareIntegerId stays silent until the project declares an id type, so a project without id types is never told to make them.
-Once `Order::Id` exists, every `order_id: Integer` left in `sig/` is a place where an order id and any other Integer still mix.
+BareId stays silent until the project declares an id type, so a project without id types is never told to make them.
+Once `Order::Id` exists, every `order_id: Integer` or `order_id: String` left in `sig/` is a place where an order id and any other Integer or String still mix.
 
 ## What typegap distrusts
 
