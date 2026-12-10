@@ -8,9 +8,15 @@ module Typegap
   class CLI
     USAGE = "Usage: typegap [--json] [--only RULE,...] [--except RULE,...] [--root DIR] [PATH...]" #: String
 
-    # @rbs out: IO
-    # @rbs err: IO
-    def initialize(out: $stdout, err: $stderr) #: void
+    # The command writes only with puts, so a caller can pass a StringIO.
+    # @rbs!
+    #   interface _Puts
+    #     def puts: (*untyped) -> untyped
+    #   end
+
+    # A `#:` method type, because rbs-inline reads `@rbs out:` as the variance keyword and drops it.
+    #: (?out: _Puts, ?err: _Puts) -> void
+    def initialize(out: $stdout, err: $stderr)
       @out = out
       @err = err
     end

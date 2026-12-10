@@ -7,9 +7,13 @@ module Typegap
   class CLI
     USAGE: String
 
-    # @rbs out: IO
-    # @rbs err: IO
-    def initialize: (?out: untyped, ?err: IO) -> void
+    interface _Puts
+      def puts: (*untyped) -> untyped
+    end
+
+    # A `#:` method type, because rbs-inline reads `@rbs out:` as the variance keyword and drops it.
+    # : (?out: _Puts, ?err: _Puts) -> void
+    def initialize: (?out: _Puts, ?err: _Puts) -> void
 
     # 0 with no finding, 1 with findings, 2 when the command cannot run.
     # @rbs argv: Array[String]

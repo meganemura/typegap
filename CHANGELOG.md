@@ -4,6 +4,7 @@
 
 - BareId, a new default rule: an `id` or `*_id` typed `Integer` or `String` (a UUID) in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).
 - A class alias (`class Count = ::Integer`) now stands for the class it names. CaseExhaustiveness no longer reports a member that a `when Count` handles, and UnnecessaryTypeCheck now reads `Count === value`.
+- The signature of `Typegap::CLI.new` takes any `out:` and `err:` that answer `puts`, such as a StringIO. It said `IO` for `err:` and left `out:` untyped.
 
 ## [0.1.0] - 2026-11-16
 
