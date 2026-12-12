@@ -1,0 +1,6 @@
+class Bounds
+  def parenthesized: (Array[Integer]) -> Integer?
+  def section: (Array[Integer], Integer) -> Array[Integer]
+  def read: (String, Array[Integer], Integer) -> Array[String]
+  def right: (Array[Integer], Integer) -> Array[Integer]?
+end

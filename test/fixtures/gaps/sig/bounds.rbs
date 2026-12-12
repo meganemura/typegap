@@ -1,0 +1,4 @@
+class Bounds
+  def reset: (Array[Integer]) -> Array[Integer]?
+  def definite: (Array[Integer]) -> Integer?
+end

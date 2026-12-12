@@ -1,3 +1,7 @@
+lib/bounds.rb:5:25: AlwaysTruthyCondition: `last` is `::Integer`, never nil or false, so this condition is always true (0 and "" are true in Ruby)
+lib/bounds.rb:5:43: UnreachableBranch: The branch is unreachable
+lib/bounds.rb:10:5: AlwaysTruthyCondition: `last` is `::Integer`, never nil or false, so this condition is always true (0 and "" are true in Ruby)
+lib/bounds.rb:10:23: UnreachableBranch: The branch is unreachable
 lib/groups.rb:6:7: UnreachableBranch: The branch is unreachable
 lib/groups.rb:6:10: UnnecessaryNilCheck: `key` is `::String`, never nil, so this check is always the same
 lib/groups.rb:12:7: UnreachableBranch: The branch is unreachable

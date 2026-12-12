@@ -141,6 +141,7 @@ module Typegap
     def hidden_value?(node)
       return false unless node
       return true if @untrusted[node] || node.type == :ivar
+      return hidden_value?(node.children.first) if node.type == :begin && node.children.size == 1
       return node.children.drop(1).any? { hidden_value?(_1) } if node.type == :if
       # A conditional fallback can itself fall through, even when the
       # lookup on the left has a non-nullable signature.
@@ -333,7 +334,20 @@ module Typegap
           break unless read.children.size == 1
 
           read = read.children.first
-        when :if, :while, :until, :and, :or, :send, :csend, :assertion
+        when :send, :csend
+          receiver, method, argument = read.children
+          # A slice can guard a missing upper bound. Its receiver and the
+          # lower bound run first and may already have changed the local.
+          if method == :[] && read.children.size == 3 && %i[irange erange].include?(argument.type) &&
+             !invalidates_lookup?(receiver, name, reads: true)
+            read = argument
+          else
+            read = receiver
+          end
+        when :irange, :erange
+          lower, upper = read.children
+          read = invalidates_lookup?(lower, name, reads: true) ? lower : upper
+        when :if, :while, :until, :and, :or, :assertion
           read = read.children.first
         else
           break
