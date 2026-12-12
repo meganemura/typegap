@@ -12,4 +12,10 @@ class Lookups
     return :write if given.nil?
     :wait
   end
+
+  def replaced(table, ignored)
+    answer = table["unknown"]
+    return true if ignored || (answer = "new").empty? || answer.nil?
+    false
+  end
 end

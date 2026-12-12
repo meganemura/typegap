@@ -2,4 +2,7 @@ class Lookups
   def first_claim: (Object) -> untyped
   def asserted: (Object) -> untyped
   def decide: (Hash[Integer, String], Integer) -> Symbol
+  def skip: (Hash[String, String], bool) -> bool
+  def add: (Array[String], bool) -> Array[String]
+  def missing: (Hash[String, String], bool) -> bool
 end

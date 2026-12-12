@@ -346,13 +346,21 @@ module Typegap
           if method == :[] && read.children.size == 3 && %i[irange erange].include?(argument.type) &&
              !invalidates_lookup?(receiver, name, reads: true)
             read = argument
+          elsif read.children.size > 2 && !invalidates_lookup?(receiver, name, reads: true)
+            # The first argument that touches the local can guard a
+            # missing lookup. An earlier write or block stops the search.
+            read = read.children.drop(2).find { invalidates_lookup?(_1, name, reads: true) }
           else
             read = receiver
           end
         when :irange, :erange
           lower, upper = read.children
           read = invalidates_lookup?(lower, name, reads: true) ? lower : upper
-        when :if, :while, :until, :and, :or, :assertion
+        when :and, :or
+          # In `skip || result.nil?`, skip leaves the lookup untouched.
+          left, right = read.children
+          read = invalidates_lookup?(left, name, reads: true) ? left : right
+        when :if, :while, :until, :assertion
           read = read.children.first
         else
           break

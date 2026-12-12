@@ -10,6 +10,7 @@ lib/lookups.rb:5:14: UnnecessaryTypeCheck: `claims` is `nil`, never a `::Array`,
 lib/lookups.rb:5:36: UnreachableBranch: The branch is unreachable
 lib/lookups.rb:12:19: UnreachableBranch: The branch is unreachable
 lib/lookups.rb:12:22: UnnecessaryNilCheck: `given` is `::String`, never nil, so this check is always the same
+lib/lookups.rb:18:58: UnnecessaryNilCheck: `answer` is `::String`, never nil, so this check is always the same
 lib/pairs.rb:5:23: AlwaysTruthyCondition: `row` is `(::Array[nil] | [::String, ::String])`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
 lib/pairs.rb:9:52: AlwaysTruthyCondition: `first` is `::String`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
 lib/pairs.rb:14:42: AlwaysTruthyCondition: `row` is `(::Array[nil] | [::String, ::String])`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
