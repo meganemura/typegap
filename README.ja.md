@@ -32,6 +32,7 @@ lib/shop.rb:52:5: SortWithoutComparable: `::Point` has only Object#<=>, so `sort
 ```
 
 すき間が見つかると終了コード 1、なければ 0、動かせないときは 2 で終わります。
+Ruby ファイルの検査中に Steep が致命的なエラーを報告した場合は、対象のファイル名を標準エラー出力に書き、終了コード 2 で終わります。
 CI では `steep check` のあとに動かせます。
 
 ```console

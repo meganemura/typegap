@@ -30,6 +30,7 @@ lib/shop.rb:52:5: SortWithoutComparable: `::Point` has only Object#<=>, so `sort
 ```
 
 typegap exits 1 when it finds a gap, 0 when it finds none, and 2 when it cannot run.
+If Steep reports a fatal error while checking a Ruby file, typegap names that file on standard error and exits 2.
 A CI job can run it after `steep check`.
 
 ```console

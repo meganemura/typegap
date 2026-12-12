@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A fatal error during Steep inference now names the affected file and exits 2, even when Steep returns no diagnostics.
+
 - Typegap keeps guards on lookup results in call arguments and on the right of `||` or `&&` when earlier expressions leave the result untouched.
 
 - Typegap keeps conditions such as `if (name, at = pair)` when the pair can be nil.

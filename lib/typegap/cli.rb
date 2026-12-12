@@ -35,6 +35,9 @@ module Typegap
       findings = Typegap.run(root: options[:root], paths: options[:paths], rules: rules)
       report(findings, json: options[:json])
       findings.empty? ? 0 : 1
+    rescue Project::IncompleteTyping => e
+      @err.puts "typegap: #{e.message}"
+      2
     rescue OptionParser::ParseError, ArgumentError => e
       @err.puts "typegap: #{e.message}"
       @err.puts USAGE

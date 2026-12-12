@@ -1,6 +1,11 @@
 # The parts of Steep used by lib/. Types of individual expressions depend
 # on Steep's inference and are narrowed at the point of use.
 module Steep
+  def self.logger: () -> TaggedLogging
+
+  class TaggedLogging
+  end
+
   class Source
     def node: () -> Parser::AST::Node?
   end

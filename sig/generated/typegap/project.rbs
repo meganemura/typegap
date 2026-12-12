@@ -7,6 +7,9 @@ module Typegap
   # inferred. That service is not a public API, so this file is the one place
   # that touches it.
   class Project
+    class IncompleteTyping < StandardError
+    end
+
     attr_reader root: String
 
     @loaded: bool
@@ -29,6 +32,13 @@ module Typegap
     def own_signature_paths: () -> Array[String]
 
     private
+
+    # Steep 2.1 can log a fatal error when unpacking a block parameter,
+    # then return a typing with untyped parameters and no diagnostics.
+    # Observe the call itself on this thread, without changing the logger
+    # or depending on its output, format, or level.
+    # : (Pathname path, untyped target) -> void
+    def typecheck: (Pathname path, untyped target) -> void
 
     # : () -> void
     def load: () -> void

@@ -8,6 +8,9 @@ module Typegap
   # inferred. That service is not a public API, so this file is the one place
   # that touches it.
   class Project
+    class IncompleteTyping < StandardError
+    end
+
     attr_reader :root #: String
 
     # @rbs @loaded: bool
@@ -41,7 +44,7 @@ module Typegap
         next unless wanted.empty? || wanted.include?(path.to_s) || path.to_s.start_with?(*prefixes)
 
         target = @steep.target_for_source_path(path) or next
-        @service.typecheck_source(path: path, target: target)
+        typecheck(path, target)
         typing = @service.source_files.fetch(path).typing or next
         block.call(path.to_s, typing, @service.signature_services.fetch(target.name).latest_builder)
       end
@@ -56,6 +59,23 @@ module Typegap
     end
 
     private
+
+    # Steep 2.1 can log a fatal error when unpacking a block parameter,
+    # then return a typing with untyped parameters and no diagnostics.
+    # Observe the call itself on this thread, without changing the logger
+    # or depending on its output, format, or level.
+    #: (Pathname path, untyped target) -> void
+    def typecheck(path, target)
+      logger = Steep.logger
+      thread = Thread.current
+      fatal = false #: bool
+      # With a method target, TracePoint also fires on other threads.
+      trace = TracePoint.new(:call) { |event| fatal = true if Thread.current.equal?(thread) && event.self.equal?(logger) }
+      trace.enable(target: logger.method(:fatal), target_thread: thread) do
+        @service.typecheck_source(path: path, target: target)
+      end
+      raise IncompleteTyping, "Steep reported a fatal error while checking #{path}" if fatal
+    end
 
     #: () -> void
     def load
