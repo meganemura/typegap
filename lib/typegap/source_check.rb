@@ -270,11 +270,28 @@ module Typegap
         when :lvasgn, :masgn
           break if invalidates_lookup?(statement, name)
         when :if
+          next if skips_missing_lookup?(statement, name)
+
           break if invalidates_lookup?(statement, name, reads: true)
         else
           break
         end
       end
+    end
+
+    # In `return if value && conflict?(value)`, a missing value skips
+    # both the right operand and the return. The next guard can still
+    # distinguish it from a value that did not conflict.
+    #: (untyped guard, Symbol name) -> bool
+    def skips_missing_lookup?(guard, name)
+      condition, branch, other = guard.children
+      return false if other || !branch || condition.type != :and
+
+      left = condition.children.first
+      return false unless left.type == :lvar && left.children.first == name
+
+      last = branch.type == :begin ? branch.children.last : branch
+      %i[return next break].include?(last&.type) && !invalidates_lookup?(condition, name)
     end
 
     #: (untyped node, Symbol name, ?reads: bool) -> bool

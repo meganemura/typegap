@@ -93,6 +93,12 @@ module Typegap
     # : (Symbol name, Array[untyped] statements, Integer start) -> void
     def mark_guards: (Symbol name, Array[untyped] statements, Integer start) -> void
 
+    # In `return if value && conflict?(value)`, a missing value skips
+    # both the right operand and the return. The next guard can still
+    # distinguish it from a value that did not conflict.
+    # : (untyped guard, Symbol name) -> bool
+    def skips_missing_lookup?: (untyped guard, Symbol name) -> bool
+
     # : (untyped node, Symbol name, ?reads: bool) -> bool
     def invalidates_lookup?: (untyped node, Symbol name, ?reads: bool) -> bool
 

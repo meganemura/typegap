@@ -1,3 +1,4 @@
 class Lookups
   def first_claim: () -> nil
+  def decide: (Hash[Integer, String], Integer) -> Symbol
 end

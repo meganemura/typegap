@@ -1,4 +1,5 @@
 class Lookups
   def first_claim: (Object) -> untyped
   def asserted: (Object) -> untyped
+  def decide: (Hash[Integer, String], Integer) -> Symbol
 end
