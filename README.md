@@ -64,6 +64,7 @@ $ bundle exec typegap --rules           # every rule and the typescript-eslint r
 | MisusedSplat | `*` on a Hash | no-misused-spread |
 | PredicateReturnType | a `?` method that does not return `bool` | naming-convention |
 | PreferReturnSelfType | a method that returns `self` typed as its class | prefer-return-this-type |
+| FalseAssertion | a `#:` assertion that Steep attaches to an expression of an unrelated type | no-unsafe-type-assertion |
 | UnreachableBranch | Steep's own unreachable-branch hint, which `steep check` hides by default | no-unnecessary-condition |
 | DeprecatedReference | a call to a method marked `%a{deprecated}` | no-deprecated |
 | RedundantTypeConstituents | `String \| untyped`, `String \| String`, `bool \| true`, `String??` in a signature | no-redundant-type-constituents |

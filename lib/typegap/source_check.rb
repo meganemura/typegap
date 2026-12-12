@@ -41,8 +41,13 @@ module Typegap
       @definitions = {} #: Hash[String, untyped]
       @deciders = {} #: Hash[untyped, Array[untyped]]
       @deciders.compare_by_identity
-      @hidden_reads = {} #: Hash[untyped, bool]
-      @hidden_reads.compare_by_identity
+      @untrusted = {} #: Hash[untyped, bool]
+      @untrusted.compare_by_identity
+      # A false assertion can make a real branch look unreachable. Discard
+      # that evidence even when the caller did not select FalseAssertion.
+      @typing.errors.each do |error|
+        @untrusted[error.node] = true if error.is_a?(Steep::Diagnostic::Ruby::FalseAssertion)
+      end
     end
 
     #: () -> Array[Finding]
@@ -140,14 +145,14 @@ module Typegap
       while read && %i[if while until and or send csend].include?(read.type)
         read = read.children[0]
       end
-      @hidden_reads[read] = true if read&.type == :lvar && read.children[0] == name
+      @untrusted[read] = true if read&.type == :lvar && read.children[0] == name
     end
 
     # @rbs node: untyped
     #: (untyped) -> untyped
     def type_of(node)
       return nil if node.nil?
-      return nil if @hidden_reads[node]
+      return nil if @untrusted[node]
       return nil if node.type == :send && NIL_HIDING_CALLS.include?(node.children[1])
       # An instance variable read before it is set is nil whatever its annotation says.
       return nil if node.type == :ivar
@@ -733,8 +738,14 @@ module Typegap
     def steep_hidden
       @typing.errors.each do |error|
         case error
+        when Steep::Diagnostic::Ruby::FalseAssertion
+          # A trailing assertion may attach to the condition before `then`.
+          # Show the expression Steep picked, even when its logic type has no Ruby name.
+          inner = error.node.children.first
+          add(error.location, "FalseAssertion",
+              "Steep applies `#{error.assertion_type}` to `#{src(inner)}`, whose type is unrelated. Check the type and the placement of `#:`")
         when Steep::Diagnostic::Ruby::UnreachableBranch, Steep::Diagnostic::Ruby::UnreachableValueBranch
-          next if @deciders[error.node]&.any? { reads_hidden_nil?(_1) }
+          next if @deciders[error.node]&.any? { reads_untrusted_type?(_1) }
 
           add(error.location, "UnreachableBranch", error.header_line)
         when Steep::Diagnostic::Ruby::DeprecatedReference
@@ -747,13 +758,13 @@ module Typegap
     # above distrust: `h[k].nil?` is never true to it. Such a branch is kept.
     # @rbs node: untyped
     #: (untyped) -> bool
-    def reads_hidden_nil?(node)
+    def reads_untrusted_type?(node)
       return false unless node.is_a?(Parser::AST::Node)
-      return true if @hidden_reads[node]
+      return true if @untrusted[node]
       return true if node.type == :ivar
       return true if %i[send csend].include?(node.type) && NIL_HIDING_CALLS.include?(node.children[1])
 
-      node.children.any? { reads_hidden_nil?(_1) }
+      node.children.any? { reads_untrusted_type?(_1) }
     end
   end
 end

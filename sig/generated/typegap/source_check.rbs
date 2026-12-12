@@ -303,6 +303,6 @@ module Typegap
     # above distrust: `h[k].nil?` is never true to it. Such a branch is kept.
     # @rbs node: untyped
     # : (untyped) -> bool
-    def reads_hidden_nil?: (untyped) -> bool
+    def reads_untrusted_type?: (untyped) -> bool
   end
 end

@@ -34,6 +34,10 @@ module Steep
         def header_line: () -> String
       end
 
+      class FalseAssertion < Base
+        def assertion_type: () -> untyped
+      end
+
       class UnreachableBranch < Base
       end
 

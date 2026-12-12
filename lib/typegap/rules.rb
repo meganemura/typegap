@@ -29,6 +29,7 @@ module Typegap
       Rule.new("MisusedSplat", "no-misused-spread", true),
       Rule.new("PredicateReturnType", "naming-convention", true),
       Rule.new("PreferReturnSelfType", "prefer-return-this-type", true),
+      Rule.new("FalseAssertion", "no-unsafe-type-assertion (Steep's own diagnostic)", true),
       Rule.new("UnreachableBranch", "no-unnecessary-condition (Steep's own diagnostic)", true),
       Rule.new("DeprecatedReference", "no-deprecated (Steep's own diagnostic)", true),
       Rule.new("RedundantTypeConstituents", "no-redundant-type-constituents, no-duplicate-type-constituents", true),

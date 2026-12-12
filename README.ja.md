@@ -66,6 +66,7 @@ $ bundle exec typegap --rules           # 全ルールと、元にした typescr
 | MisusedSplat | Hash に対する `*` | no-misused-spread |
 | PredicateReturnType | 名前が `?` で終わるのに `bool` を返さないメソッド | naming-convention |
 | PreferReturnSelfType | `self` を返すのに戻り値の型がクラス名になっているメソッド | prefer-return-this-type |
+| FalseAssertion | Steep が式に適用した `#:` の型と、式から推論した型に関連がない | no-unsafe-type-assertion |
 | UnreachableBranch | `steep check` が既定で非表示にする、到達不能な分岐についての Steep のヒント | no-unnecessary-condition |
 | DeprecatedReference | `%a{deprecated}` が付いたメソッドの呼び出し | no-deprecated |
 | RedundantTypeConstituents | シグネチャ内の `String \| untyped`、`String \| String`、`bool \| true`、`String??` | no-redundant-type-constituents |

@@ -45,6 +45,11 @@ class Clean
     on = flag.nil? ? false : flag
     # An assertion on a literal widens its type, as a later `widened = true` needs.
     widened = false #: bool
+    if name == "init"
+      [] #: Array[String]
+    else
+      [name]
+    end
     # A conversion with a block does something the bare call does not.
     pairs = items.to_h { [_1, 1] }
     "#{name}: #{note || "-"}, #{Item.new(name)}, #{numbers.size}"

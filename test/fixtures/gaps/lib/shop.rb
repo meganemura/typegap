@@ -59,5 +59,9 @@ class Shop
     first = items.first
     first = name
     first&.upcase
+    if name == "init" then [] #: Array[String]
+    else
+      [name]
+    end
   end
 end
