@@ -103,4 +103,6 @@ typegap reads Steep's type check service, which is not a public API, so each typ
 
 MIT. See [LICENSE](LICENSE).
 
+---
+
 [Japanese](README.ja.md)
