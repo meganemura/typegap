@@ -107,3 +107,18 @@ class Owners
     [index, owner&.name]
   end
 end
+
+class Arguments
+  def missing?(args, index)
+    value = args.delete_at(index)
+    value.nil? || value.start_with?("--")
+  end
+
+  def text(args, index)
+    args.delete_at(index).to_s
+  end
+
+  def take(args, index)
+    args.slice!(index) || "missing"
+  end
+end

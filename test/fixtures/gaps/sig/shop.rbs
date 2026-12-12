@@ -51,3 +51,8 @@ end
 class Owners
   def row: (Integer, String, Array[String]) -> [Integer, String]
 end
+
+class Stock
+  def delete_at: (Integer) -> String
+  def remove: (Integer) -> bool
+end

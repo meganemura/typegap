@@ -50,3 +50,9 @@ end
 class Owners
   def row: (Integer, Item?, Item?, Array[Item]) -> [Integer, String?]
 end
+
+class Arguments
+  def missing?: (Array[String], Integer) -> bool
+  def text: (Array[String], Integer) -> String
+  def take: (Array[String], Integer) -> String
+end

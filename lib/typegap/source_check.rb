@@ -147,6 +147,14 @@ module Typegap
 
       receiver, method = node.children
       return true if NIL_HIDING_CALLS.include?(method)
+      # Array removal at an out-of-range index returns nil even though
+      # RBS gives the single-index overload the array's element type.
+      if receiver && node.children.size == 3 && %i[delete_at slice!].include?(method)
+        return members(raw_type(receiver)).any? do |type|
+          name = instance_name(type)
+          name && method_owner(name, method) == "::Array"
+        end
+      end
       return false unless method == :name && receiver
 
       # Only Module#name hides nil for anonymous modules and classes.

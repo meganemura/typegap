@@ -84,3 +84,9 @@ class Owners
     [index, owner&.upcase]
   end
 end
+
+class Stock
+  def remove(index)
+    self.delete_at(index).nil?
+  end
+end

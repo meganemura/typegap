@@ -34,6 +34,7 @@ lib/shop.rb:61:5: UnnecessarySafeNavigation: `first` is `::String`, never nil, s
 lib/shop.rb:62:8: FalseAssertion: Steep applies `::Array[::String]` to `name == "init"`, whose type is unrelated. Check the type and the placement of `#:`
 lib/shop.rb:75:17: OrReplacesFalse: `attrs` is `(::Hash[::String, ::Integer] | nil | bool)`; `||` replaces false as well as nil. Use `x.nil? ? default : x` to replace only nil
 lib/shop.rb:84:13: UnnecessarySafeNavigation: `owner` is `::String`, never nil, so `&.` is not needed
+lib/shop.rb:90:5: UnnecessaryNilCheck: `self.delete_at(index)` is `::String`, never nil, so this check is always the same
 lib/wait.rb:3:14: UnnecessaryTypeAssertion: `begin` is already `(::Process::Status | :timeout)`, so the `#:` assertion can go
 sig/shop.rbs:22:3: GetterSetterMismatch: `size` returns `Integer` but `size=` takes `String`
 sig/shop.rbs:23:3: UnnecessaryTypeParameter: `pick` declares `[T]` but uses it 1 time(s); it ties nothing together, so `untyped` or `top` says the same
