@@ -21,6 +21,18 @@ module Typegap
     # : (String) -> Array[String]
     def self.declared_names: (String) -> Array[String]
 
+    @found: Array[Finding]
+
+    @namespace: Array[String]
+
+    @declared: Array[String]
+
+    @rules: Array[String]
+
+    @text: String
+
+    @path: String
+
     # @rbs path: String
     # @rbs text: String
     # @rbs rules: Array[String]

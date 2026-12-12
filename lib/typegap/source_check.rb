@@ -27,6 +27,11 @@ module Typegap
     BLOCKS = %i[block numblock itblock].freeze #: Array[Symbol]
     ITERATORS = %i[each each_with_index each_pair each_key each_value tap].freeze #: Array[Symbol]
 
+    # @rbs @path: String
+    # @rbs @rules: Array[String]
+    # @rbs @found: Array[Finding]
+    # @rbs @ancestors: Hash[String, Array[String]?]
+
     # @rbs path: String
     # @rbs typing: untyped
     # @rbs builder: untyped
@@ -36,14 +41,14 @@ module Typegap
       @typing = typing
       @builder = builder
       @rules = rules
-      @found = [] #: Array[Finding]
-      @ancestors = {} #: Hash[String, Array[String]?]
-      @definitions = {} #: Hash[String, untyped]
-      @deciders = {} #: Hash[untyped, Array[untyped]]
+      @found = []
+      @ancestors = {}
+      @definitions = {}
+      @deciders = {}
       @deciders.compare_by_identity
-      @untrusted = {} #: Hash[untyped, bool]
+      @untrusted = {}
       @untrusted.compare_by_identity
-      @false_excluded = {} #: Hash[untyped, bool]
+      @false_excluded = {}
       @false_excluded.compare_by_identity
       # A false assertion can make a real branch look unreachable. Discard
       # that evidence even when the caller did not select FalseAssertion.
@@ -88,7 +93,7 @@ module Typegap
       case node.type
       when :begin, :kwbegin
         node.children.each_with_index do |previous, index|
-          following = node.children[index + 1] or break
+          following = node.children[index + 1] or next
           mark_hidden_read(previous, node.children, index + 1)
           mark_guarded_default(previous, following) if previous.type == :if
         end
@@ -122,13 +127,13 @@ module Typegap
       when :case
         case_rules(node)
         node.children.drop(1).compact.each { @deciders[_1] = [node.children[0], *_1.children] }
-      when *BLOCKS then block_rules(node, parent)
       # rbs-inline reads `C = v #: T` to write the constant's type, so that
       # assertion is needed even when Steep infers the same type.
       when :assertion then assertion(node) unless parent&.type == :casgn
       when :splat then splat(node)
       when :def then def_rules(node, nesting, singleton)
       when :defs then def_rules(node, nesting, true)
+      else block_rules(node, parent) if BLOCKS.include?(node.type)
       end
     end
 
@@ -269,13 +274,13 @@ module Typegap
         mark_first_read(name, statement)
         case statement.type
         when :lvasgn, :masgn
-          break if invalidates_lookup?(statement, name)
+          return if invalidates_lookup?(statement, name)
         when :if
           next if skips_missing_lookup?(statement, name)
 
-          break if invalidates_lookup?(statement, name, reads: true)
+          return if invalidates_lookup?(statement, name, reads: true)
         else
-          break
+          return
         end
       end
     end
@@ -910,11 +915,16 @@ module Typegap
 
       statements = body.type == :begin ? body.children : [body]
       names.each_with_index do |name, index|
-        statements.each do |statement|
-          break if invalidates_lookup?(statement, name)
+        mark_row_guards(statements, name, index.zero?)
+      end
+    end
 
-          mark_row_reads(statement, name, index.zero?)
-        end
+    #: (Array[untyped] statements, Symbol name, bool first) -> void
+    def mark_row_guards(statements, name, first)
+      statements.each do |statement|
+        return if invalidates_lookup?(statement, name)
+
+        mark_row_reads(statement, name, first)
       end
     end
 

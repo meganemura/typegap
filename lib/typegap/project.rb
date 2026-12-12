@@ -10,6 +10,8 @@ module Typegap
   class Project
     attr_reader :root #: String
 
+    # @rbs @loaded: bool
+
     # @rbs root: String
     def initialize(root) #: void
       @root = File.expand_path(root)
@@ -19,7 +21,7 @@ module Typegap
       @steep = Steep::Project.new(steepfile_path: Pathname(steepfile))
       Steep::Project::DSL.parse(@steep, File.read(steepfile), filename: steepfile)
       @service = Steep::Services::TypeCheckService.new(project: @steep)
-      @loaded = false #: bool
+      @loaded = false
     end
 
     # Each Ruby source file of a target, relative to the root, with its typing
@@ -28,7 +30,7 @@ module Typegap
     #
     # @rbs paths: Array[String]
     # @rbs &block: (String, untyped, untyped) -> void
-    #: (Array[String]) { (String, untyped, untyped) -> void } -> void
+    #: (?Array[String]) { (String, untyped, untyped) -> void } -> void
     def each_typing(paths = [], &block)
       load
       wanted = paths.map { relative(_1) }
@@ -59,7 +61,7 @@ module Typegap
     def load
       return if @loaded
 
-      @changes = {} #: Hash[Pathname, Array[untyped]]
+      @changes = {}
       Dir.glob("**/*.{rb,rbs}", base: @root).each do |file|
         path = Pathname(file)
         next unless @steep.targets.any? { _1.possible_source_file?(path) || _1.possible_signature_file?(path) }

@@ -23,6 +23,7 @@ module Typegap
     def self.declared_names(text)
       _, _, decls = RBS::Parser.parse_signature(text)
       names = [] #: Array[String]
+      # @type var walk: ^(untyped, String?) -> void
       walk = lambda do |decl, prefix|
         next unless decl.is_a?(RBS::AST::Declarations::Class) || decl.is_a?(RBS::AST::Declarations::Module)
 
@@ -36,6 +37,13 @@ module Typegap
       []
     end
 
+    # @rbs @path: String
+    # @rbs @text: String
+    # @rbs @rules: Array[String]
+    # @rbs @declared: Array[String]
+    # @rbs @namespace: Array[String]
+    # @rbs @found: Array[Finding]
+
     # @rbs path: String
     # @rbs text: String
     # @rbs rules: Array[String]
@@ -45,8 +53,8 @@ module Typegap
       @text = text
       @rules = rules
       @declared = declared || SignatureCheck.declared_names(text)
-      @namespace = [] #: Array[String]
-      @found = [] #: Array[Finding]
+      @namespace = []
+      @found = []
     end
 
     # A file RBS cannot parse has no findings: `steep check` reports it.
@@ -203,6 +211,7 @@ module Typegap
     def type_params(member, method_type)
       method_type.type_params.each do |param|
         uses = 0
+        # @type var count: ^(untyped) -> void
         count = lambda do |t|
           uses += 1 if t.is_a?(RBS::Types::Variable) && t.name == param.name
           t.each_type { count.(_1) } if t.respond_to?(:each_type)

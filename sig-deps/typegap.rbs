@@ -1,0 +1,17 @@
+# Keep references to the checker's dependencies out of the shipped RBS.
+module Typegap
+  class Project
+    @steep: Steep::Project
+    @service: Steep::Services::TypeCheckService
+    @changes: Hash[Pathname, Array[Steep::Services::ContentChange]]
+  end
+
+  class SourceCheck
+    @typing: Steep::Typing
+    @builder: RBS::DefinitionBuilder
+    @definitions: Hash[String, RBS::Definition?]
+    @deciders: Hash[Parser::AST::Node, Array[untyped]]
+    @untrusted: Hash[Parser::AST::Node, bool]
+    @false_excluded: Hash[Parser::AST::Node, bool]
+  end
+end

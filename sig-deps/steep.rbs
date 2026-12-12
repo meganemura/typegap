@@ -1,7 +1,16 @@
-# The parts of Steep that lib/ names. Steep ships no signatures, and lib/
-# treats every value it gets from Steep as untyped, so these declare names
-# only.
+# The parts of Steep used by lib/. Types of individual expressions depend
+# on Steep's inference and are narrowed at the point of use.
 module Steep
+  class Source
+    def node: () -> Parser::AST::Node?
+  end
+
+  class Typing
+    def source: () -> Source
+    def errors: () -> Array[Diagnostic::Ruby::Base]
+    def type_of: (node: Parser::AST::Node) -> untyped
+  end
+
   class Project
     def initialize: (steepfile_path: Pathname) -> void
     def targets: () -> Array[untyped]
@@ -14,12 +23,12 @@ module Steep
 
   module Services
     class ContentChange
-      def self.string: (String) -> untyped
+      def self.string: (String) -> ContentChange
     end
 
     class TypeCheckService
       def initialize: (project: Project) -> void
-      def update: (changes: Hash[Pathname, Array[untyped]]) -> untyped
+      def update: (changes: Hash[Pathname, Array[ContentChange]]) -> untyped
       def typecheck_source: (path: Pathname, target: untyped) -> untyped
       def source_files: () -> Hash[Pathname, untyped]
       def signature_services: () -> Hash[Symbol, untyped]

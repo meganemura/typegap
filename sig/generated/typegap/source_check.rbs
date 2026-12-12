@@ -31,6 +31,14 @@ module Typegap
 
     ITERATORS: Array[Symbol]
 
+    @ancestors: Hash[String, Array[String]?]
+
+    @found: Array[Finding]
+
+    @rules: Array[String]
+
+    @path: String
+
     # @rbs path: String
     # @rbs typing: untyped
     # @rbs builder: untyped
@@ -308,6 +316,9 @@ module Typegap
     # the row, so even the first parameter may be missing.
     # : (untyped block, untyped collection) -> void
     def mark_destructured_rows: (untyped block, untyped collection) -> void
+
+    # : (Array[untyped] statements, Symbol name, bool first) -> void
+    def mark_row_guards: (Array[untyped] statements, Symbol name, bool first) -> void
 
     # A row may be read repeatedly, including in a modifier condition.
     # Preserve narrower types that Steep inferred from a guard.

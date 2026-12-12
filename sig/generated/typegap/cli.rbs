@@ -11,6 +11,10 @@ module Typegap
       def puts: (*untyped) -> untyped
     end
 
+    @out: _Puts
+
+    @err: _Puts
+
     # A `#:` method type, because rbs-inline reads `@rbs out:` as the variance keyword and drops it.
     # : (?out: _Puts, ?err: _Puts) -> void
     def initialize: (?out: _Puts, ?err: _Puts) -> void
