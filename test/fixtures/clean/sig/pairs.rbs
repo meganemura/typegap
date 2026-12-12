@@ -2,4 +2,6 @@ class Pairs
   def make: (Array[String]) -> untyped
   def labels: (Array[String]) -> untyped
   def unpack: (Array[String]) -> untyped
+  def optional: ([String, Integer]?) -> untyped
+  def lookup: (Hash[String, [String, Integer]]) -> untyped
 end

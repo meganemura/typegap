@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Typegap keeps conditions such as `if (name, at = pair)` when the pair can be nil.
+
 - The signature of `Project#each_typing` now allows omitting the paths to check every source file.
 
 - Keep nil guards on parenthesized lookups and on range bounds in slices, including a minimum taken from an empty array.

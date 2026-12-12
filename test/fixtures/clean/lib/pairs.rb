@@ -27,4 +27,14 @@ class Pairs
       kinds.map { |first, second| [first && :kept, first && :later] }
     ]
   end
+
+  def optional(pair)
+    if (name, at = pair)
+      [name, at]
+    end
+  end
+
+  def lookup(pairs)
+    (name, at = pairs["order"]) && [name, at]
+  end
 end

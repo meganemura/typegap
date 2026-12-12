@@ -414,8 +414,9 @@ module Typegap
     def type_of(node)
       return nil if node.nil?
       return nil if hidden_value?(node)
-      # `x = h[k]` is as nil as `h[k]`.
-      return type_of(node.children.last) if node.type == :lvasgn && node.children.size == 2
+      # Assignment returns its right hand side. Steep can drop nil from
+      # the type of `a, b = pair` when it unpacks an optional tuple.
+      return type_of(node.children.last) if %i[lvasgn masgn].include?(node.type) && node.children.size == 2
       return type_of(node.children[0]) if node.type == :begin && node.children.size == 1
 
       raw_type(node)

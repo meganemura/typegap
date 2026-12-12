@@ -17,4 +17,8 @@ class Pairs
       first && :kept
     end
   end
+
+  def required(pair)
+    (name, at = pair) && [name, at]
+  end
 end
