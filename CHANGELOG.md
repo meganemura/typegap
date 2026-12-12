@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `OrReplacesFalse` no longer reports a local immediately after a guard that skips false with `next`.
 - `FalseAssertion` shows which expression Steep gave an unrelated type. A `#:` after `if condition then []` can apply to the condition.
 
 - A nil check after a lookup also works when its result is assigned, as in `value = table[key]` followed by `result = value ? value.next : 0`.

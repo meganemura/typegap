@@ -72,3 +72,15 @@ class Clean
     p [shown, pairs, upcased, sorted, by_size, widened]
   end
 end
+
+class Mappings
+  def defaults(values)
+    values.map do |attrs|
+      if attrs.is_a?(String) || !(attrs.is_a?(Hash) || attrs.nil?)
+        next attrs
+      end
+      mapping = attrs || {}
+      mapping
+    end
+  end
+end

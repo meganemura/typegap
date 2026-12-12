@@ -32,6 +32,7 @@ lib/shop.rb:56:8: UnnecessaryNilCheck: `n` is `::Integer`, never nil, so this ch
 lib/shop.rb:56:15: UnreachableBranch: The branch is unreachable
 lib/shop.rb:61:5: UnnecessarySafeNavigation: `first` is `::String`, never nil, so `&.` is not needed
 lib/shop.rb:62:8: FalseAssertion: Steep applies `::Array[::String]` to `name == "init"`, whose type is unrelated. Check the type and the placement of `#:`
+lib/shop.rb:75:17: OrReplacesFalse: `attrs` is `(::Hash[::String, ::Integer] | nil | bool)`; `||` replaces false as well as nil. Use `x.nil? ? default : x` to replace only nil
 sig/shop.rbs:22:3: GetterSetterMismatch: `size` returns `Integer` but `size=` takes `String`
 sig/shop.rbs:23:3: UnnecessaryTypeParameter: `pick` declares `[T]` but uses it 1 time(s); it ties nothing together, so `untyped` or `top` says the same
 sig/shop.rbs:24:20: RedundantTypeConstituents: `String | untyped` contains `untyped`, so the whole union is untyped

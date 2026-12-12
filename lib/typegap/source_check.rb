@@ -43,6 +43,8 @@ module Typegap
       @deciders.compare_by_identity
       @untrusted = {} #: Hash[untyped, bool]
       @untrusted.compare_by_identity
+      @false_excluded = {} #: Hash[untyped, bool]
+      @false_excluded.compare_by_identity
       # A false assertion can make a real branch look unreachable. Discard
       # that evidence even when the caller did not select FalseAssertion.
       @typing.errors.each do |error|
@@ -85,7 +87,10 @@ module Typegap
       check(node, parent, nesting, singleton)
       case node.type
       when :begin, :kwbegin
-        node.children.each_cons(2) { |assignment, following| mark_hidden_read(assignment, following) }
+        node.children.each_cons(2) do |previous, following|
+          mark_hidden_read(previous, following)
+          mark_guarded_default(previous, following) if previous.type == :if
+        end
         node.children.each { walk(_1, node, nesting, singleton) }
       when :class, :module
         inner = nesting + [node.children[0].loc.expression.source.delete_prefix("::")]
@@ -146,6 +151,54 @@ module Typegap
         read = read.children[0]
       end
       @untrusted[read] = true if read&.type == :lvar && read.children[0] == name
+    end
+
+    # Steep can keep bool after a negated guard ending in next. Follow
+    # only the immediate default so an intervening write cannot invalidate it.
+    #: (untyped guard, untyped following) -> void
+    def mark_guarded_default(guard, following)
+      condition, branch, other = guard.children
+      return if other || !branch
+
+      last = branch.type == :begin ? branch.children.last : branch
+      return unless last&.type == :next
+
+      value = following.type == :lvasgn ? following.children[1] : following
+      value = value.children.first if value&.type == :assertion
+      return unless value&.type == :or
+
+      left = value.children.first
+      return unless left.type == :lvar
+
+      @false_excluded[left] = true if guard_on_false(condition, left.children.first)
+    end
+
+    # nil means the condition could do something other than test this local.
+    #: (untyped node, Symbol name) -> bool?
+    def guard_on_false(node, name)
+      receiver, method, argument = node.children
+      case node.type
+      when :begin
+        guard_on_false(receiver, name) if node.children.size == 1
+      when :or, :and
+        left = guard_on_false(receiver, name)
+        return nil if left.nil?
+        return true if node.type == :or && left
+        return false if node.type == :and && !left
+
+        guard_on_false(node.children[1], name)
+      when :send
+        if method == :! && receiver && node.children.size == 2
+          result = guard_on_false(receiver, name)
+          return result.nil? ? nil : !result
+        end
+        return nil unless receiver&.type == :lvar && receiver.children.first == name
+        return false if method == :nil? && !argument
+        return nil unless method == :is_a? && argument&.type == :const && node.children.size == 3
+
+        type = type_of(argument)
+        ancestors("::FalseClass")&.include?(type.name.to_s) if type.is_a?(Steep::AST::Types::Name::Singleton)
+      end
     end
 
     # @rbs node: untyped
@@ -296,6 +349,8 @@ module Typegap
       if never_falsy?(type)
         add(node, "UnnecessaryDefault", "`#{src(left)}` is `#{type}`, never nil or false, so the right side of `||` is never used")
       elsif known?(type) && members(type).any? { can_be_false?(_1) } && members(type).any? { nil_type?(_1) } && !boolean_logic?(right)
+        return if @false_excluded[left]
+
         add(node, "OrReplacesFalse", "`#{src(left)}` is `#{type}`; `||` replaces false as well as nil. Use `x.nil? ? default : x` to replace only nil")
       end
     end

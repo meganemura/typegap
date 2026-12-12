@@ -43,3 +43,7 @@ class Customer
   end
   def find: (String customer_id) -> void
 end
+
+class Mappings
+  def defaults: (Array[String | Hash[String, Integer] | nil | bool]) -> Array[untyped]
+end

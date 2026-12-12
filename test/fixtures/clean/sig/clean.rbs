@@ -36,3 +36,7 @@ class Ticket
   def owner: (Integer user_id) -> void
   def last_ticket_id: () -> Integer
 end
+
+class Mappings
+  def defaults: (Array[String | Hash[String, Integer] | nil | bool]) -> Array[untyped]
+end

@@ -65,3 +65,15 @@ class Shop
     end
   end
 end
+
+class Mappings
+  def defaults(values)
+    values.map do |attrs|
+      if attrs.is_a?(String) || !(attrs.is_a?(Hash) || attrs.nil? || attrs.is_a?(FalseClass))
+        next attrs
+      end
+      mapping = attrs || {}
+      mapping
+    end
+  end
+end
