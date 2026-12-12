@@ -41,6 +41,8 @@ module Typegap
       @definitions = {} #: Hash[String, untyped]
       @deciders = {} #: Hash[untyped, Array[untyped]]
       @deciders.compare_by_identity
+      @hidden_reads = {} #: Hash[untyped, bool]
+      @hidden_reads.compare_by_identity
     end
 
     #: () -> Array[Finding]
@@ -77,6 +79,9 @@ module Typegap
 
       check(node, parent, nesting, singleton)
       case node.type
+      when :begin, :kwbegin
+        node.children.each_cons(2) { |assignment, following| mark_hidden_read(assignment, following) }
+        node.children.each { walk(_1, node, nesting, singleton) }
       when :class, :module
         inner = nesting + [node.children[0].loc.expression.source.delete_prefix("::")]
         node.children.drop(1).each { walk(_1, node, inner, false) }
@@ -118,10 +123,29 @@ module Typegap
 
     # --- types ---
 
+    # In `x = items.first; return unless x`, the guard needs the same
+    # protection as `return unless items.first`. Only follow the first
+    # read in the next expression, before any reassignment or new scope.
+    #: (untyped assignment, untyped following) -> void
+    def mark_hidden_read(assignment, following)
+      return unless assignment.type == :lvasgn
+
+      name, value = assignment.children
+      return unless value&.type == :ivar ||
+                    (value&.type == :send && NIL_HIDING_CALLS.include?(value.children[1]))
+
+      read = following
+      while read && %i[if while until and or send csend].include?(read.type)
+        read = read.children[0]
+      end
+      @hidden_reads[read] = true if read&.type == :lvar && read.children[0] == name
+    end
+
     # @rbs node: untyped
     #: (untyped) -> untyped
     def type_of(node)
       return nil if node.nil?
+      return nil if @hidden_reads[node]
       return nil if node.type == :send && NIL_HIDING_CALLS.include?(node.children[1])
       # An instance variable read before it is set is nil whatever its annotation says.
       return nil if node.type == :ivar
@@ -723,6 +747,7 @@ module Typegap
     #: (untyped) -> bool
     def reads_hidden_nil?(node)
       return false unless node.is_a?(Parser::AST::Node)
+      return true if @hidden_reads[node]
       return true if node.type == :ivar
       return true if %i[send csend].include?(node.type) && NIL_HIDING_CALLS.include?(node.children[1])
 

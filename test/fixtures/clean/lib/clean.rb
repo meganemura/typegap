@@ -28,6 +28,12 @@ class Clean
     # RBS types Hash#[] and Array#first as never nil; they are nil when the key or element is missing.
     table[:a]&.succ
     items.first&.upcase
+    first = items.first
+    puts "empty" unless first
+    value = table[:a]
+    value&.succ
+    head = items.first
+    puts head if head && head.empty?
     puts "none" if table[:a].nil?
     # An instance variable can be nil before it is set, whatever its type says.
     @cache ||= name

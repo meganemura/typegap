@@ -66,6 +66,12 @@ module Typegap
     # : (untyped, untyped, Array[String], bool) -> void
     def check: (untyped, untyped, Array[String], bool) -> void
 
+    # In `x = items.first; return unless x`, the guard needs the same
+    # protection as `return unless items.first`. Only follow the first
+    # read in the next expression, before any reassignment or new scope.
+    # : (untyped assignment, untyped following) -> void
+    def mark_hidden_read: (untyped assignment, untyped following) -> void
+
     # @rbs node: untyped
     # : (untyped) -> untyped
     def type_of: (untyped) -> untyped

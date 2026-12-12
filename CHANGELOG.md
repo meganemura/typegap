@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- A guard immediately after `item = items.first` can now check `item` for nil without a false finding. The same applies to other calls that can return nil despite their signatures and to instance variables.
+
 ## [0.2.0] - 2026-12-11
 
 - BareId, a new default rule: an `id` or `*_id` typed `Integer` or `String` (a UUID) in a signature, reported only when the project declares the id type for it (`Order::Id` or `OrderId` for `order_id`, the class's own `Id` for `id`).

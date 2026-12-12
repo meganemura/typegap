@@ -55,5 +55,9 @@ class Shop
     [*opts]
     if n.nil? then puts "never" end
     p [n, v, s, t]
+    # A later assignment can make a guard unnecessary again.
+    first = items.first
+    first = name
+    first&.upcase
   end
 end
