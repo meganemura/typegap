@@ -868,22 +868,54 @@ module Typegap
     # the row, so even the first parameter may be missing.
     #: (untyped block, untyped collection) -> void
     def mark_destructured_rows(block, collection)
-      return unless block.type == :block
+      call, args, body = block.children
+      return unless body && members(collection).all? { instance_name(_1) == "::Array" }
 
-      _, args, body = block.children
-      first, second = args.children
-      return unless first&.type == :arg && second&.type == :arg && body
-      return unless members(collection).all? { instance_name(_1) == "::Array" }
-      return unless nil_type?(raw_type(second))
-
-      rows = members(raw_type(first))
+      rows = members(collection).flat_map { members(_1.args.first) }
       return unless rows.any? { instance_name(_1) == "::Array" } && rows.any? { _1.is_a?(Steep::AST::Types::Tuple) }
 
-      name = first.children.first
-      if body.type == :begin
-        mark_guards(name, body.children, 0)
+      # each_with_index really does yield the whole row first. Where
+      # there is no named second parameter, check for a single yield.
+      single = %i[each map collect filter_map select filter reject find detect all? any? none? one? group_by partition].include?(call.children[1])
+      if block.type == :numblock && args > 1 && single
+        names = (1..args).map { |index| "_#{index}".to_sym }
+      elsif block.type == :block
+        first, second = args.children
+        # Parser uses procarg0 for |row| but arg for |first,|.
+        return unless first&.type == :arg
+        if second&.type == :arg
+          return unless nil_type?(raw_type(second))
+        else
+          return unless single && (!second || second.type == :restarg)
+        end
+
+        names = args.children.take_while { _1.type == :arg }.map { _1.children.first }
       else
-        mark_first_read(name, body)
+        return
+      end
+
+      statements = body.type == :begin ? body.children : [body]
+      names.each_with_index do |name, index|
+        statements.each do |statement|
+          break if invalidates_lookup?(statement, name)
+
+          mark_row_reads(statement, name, index.zero?)
+        end
+      end
+    end
+
+    # A row may be read repeatedly, including in a modifier condition.
+    # Preserve narrower types that Steep inferred from a guard.
+    #: (untyped node, Symbol name, bool first) -> void
+    def mark_row_reads(node, name, first)
+      return unless node.is_a?(Parser::AST::Node)
+
+      if node.type == :lvar && node.children.first == name
+        type = raw_type(node)
+        hidden = first ? members(type).any? { _1.is_a?(Steep::AST::Types::Tuple) } : nil_type?(type)
+        @untrusted[node] = true if hidden
+      else
+        node.children.each { mark_row_reads(_1, name, first) }
       end
     end
 

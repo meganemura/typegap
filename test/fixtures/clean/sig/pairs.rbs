@@ -1,4 +1,5 @@
 class Pairs
   def make: (Array[String]) -> untyped
   def labels: (Array[String]) -> untyped
+  def unpack: (Array[String]) -> untyped
 end

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Guards on unpacked rows are also kept with trailing commas, rest parameters, numbered parameters, and repeated reads.
+
 - Typegap keeps guards on the first block parameter when an array yields a mix of arrays and tuples that Ruby unpacks.
 
 - Typegap keeps guards on lookup results inside parenthesized expressions, including those with type assertions.

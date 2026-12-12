@@ -1,4 +1,5 @@
 class Pairs
   def whole: (Array[String]) -> untyped
   def strings: (Array[String]) -> untyped
+  def unpack: (Array[String]) -> untyped
 end

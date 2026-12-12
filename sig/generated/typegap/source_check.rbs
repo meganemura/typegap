@@ -309,6 +309,11 @@ module Typegap
     # : (untyped block, untyped collection) -> void
     def mark_destructured_rows: (untyped block, untyped collection) -> void
 
+    # A row may be read repeatedly, including in a modifier condition.
+    # Preserve narrower types that Steep inferred from a guard.
+    # : (untyped node, Symbol name, bool first) -> void
+    def mark_row_reads: (untyped node, Symbol name, bool first) -> void
+
     # @rbs node: untyped
     # @rbs parent: untyped
     # : (untyped, untyped) -> void

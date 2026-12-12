@@ -8,6 +8,8 @@ lib/lookups.rb:12:19: UnreachableBranch: The branch is unreachable
 lib/lookups.rb:12:22: UnnecessaryNilCheck: `given` is `::String`, never nil, so this check is always the same
 lib/pairs.rb:5:23: AlwaysTruthyCondition: `row` is `(::Array[nil] | [::String, ::String])`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
 lib/pairs.rb:9:52: AlwaysTruthyCondition: `first` is `::String`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
+lib/pairs.rb:14:42: AlwaysTruthyCondition: `row` is `(::Array[nil] | [::String, ::String])`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
+lib/pairs.rb:17:7: AlwaysTruthyCondition: `first` is `::String`, never nil or false, so the left side of `&&` is always true (0 and "" are true in Ruby)
 lib/shop.rb:13:7: PredicateReturnType: `ready?` ends with `?` but returns `::String`; return bool or rename it
 lib/shop.rb:14:7: PreferReturnSelfType: `chain` returns `self` but its type says `Shop`; `-> self` keeps the subclass type
 lib/shop.rb:27:5: DeprecatedReference: The method is deprecated: use size

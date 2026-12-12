@@ -14,4 +14,17 @@ class Pairs
       labels.join
     end
   end
+
+  def unpack(options)
+    kinds = options.empty? ? [[nil, nil]] : ["a", "b"].product(["a", "b"])
+    [
+      kinds.map { |first,| first && :kept },
+      kinds.map { |first, *rest| first && :kept },
+      kinds.map { |first, *| first && :kept },
+      kinds.map { |first, second| next first && :kept },
+      kinds.map { _1 && _2 && :kept },
+      kinds.map { |first, second| first && :kept if second },
+      kinds.map { |first, second| [first && :kept, first && :later] }
+    ]
+  end
 end
