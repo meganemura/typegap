@@ -193,8 +193,70 @@ module Typegap
         names.zip(right.children).each { |name, value| mark_guards(name, statements, start) if hidden_value?(value) }
       elsif assignment.type == :lvasgn
         name, value = assignment.children
+        mark_group_key(statements[start], name, value)
         mark_guards(name, statements, start) if hidden_value?(value)
       end
+    end
+
+    # Hash iteration yields the actual group_by keys. A missing array
+    # element can therefore reach the key parameter, but never the group.
+    #: (untyped block, Symbol? local, untyped groups) -> void
+    def mark_group_key(block, local, groups)
+      return unless block.type == :block && groups
+
+      call, args, body = block.children
+      receiver, method = call.children
+      return unless call.type == :send && call.children.size == 2 && body
+      return unless (method == :each_key && args.children.size == 1) || (%i[each each_pair].include?(method) && args.children.size == 2)
+      return if local && !(receiver&.type == :lvar && receiver.children.first == local)
+
+      parameter = args.children.first
+      return unless %i[arg procarg0].include?(parameter&.type) && missing_group_key?(groups)
+
+      name = parameter.children.first
+      if body.type == :begin
+        mark_guards(name, body.children, 0)
+      else
+        mark_first_read(name, body)
+        # An earlier arm may inspect the group before an elsif tests the key.
+        while body&.type == :if && !mentions_local?(body.children.first, name)
+          body = body.children.last
+          mark_first_read(name, body) if body&.type == :if
+        end
+      end
+    end
+
+    #: (untyped node, Symbol name) -> bool
+    def mentions_local?(node, name)
+      return false unless node.is_a?(Parser::AST::Node)
+      return true if %i[lvar lvasgn].include?(node.type) && node.children.first == name
+
+      node.children.any? { mentions_local?(_1, name) }
+    end
+
+    #: (untyped groups) -> bool
+    def missing_group_key?(groups)
+      # For &:first there is no receiver node for the row. Only infer it
+      # from Array, where the first type argument is the yielded element.
+      if groups.type == :send
+        receiver, method, arg = groups.children
+        return false unless method == :group_by && arg&.type == :block_pass
+
+        symbol = arg.children.first
+        return false unless symbol&.type == :sym && %i[first last].include?(symbol.children.first)
+
+        type = raw_type(receiver)
+        return instance_name(type) == "::Array" && instance_name(type.args.first) == "::Array"
+      end
+      return false unless BLOCKS.include?(groups.type)
+
+      call, _, key = groups.children
+      return false unless call.type == :send && call.children[1] == :group_by
+      return false unless key&.type == :send && key.children.size == 2 && %i[first last].include?(key.children[1])
+
+      source = instance_name(raw_type(call.children.first))
+      row = instance_name(raw_type(key.children.first))
+      !!(source && row && method_owner(source, :group_by) == "::Enumerable" && method_owner(row, key.children[1]) == "::Array")
     end
 
     # The caller may read several inputs before guarding each one. Keep
@@ -786,6 +848,7 @@ module Typegap
       klass = receiver ? instance_name(type_of(receiver)) : nil
       return unless klass
 
+      mark_group_key(node, nil, receiver) if klass == "::Hash"
       prefer_find(node, parent, name, klass)
       return unless statement?(node, parent) && VALUE_CLASSES.include?(klass)
       return if name.end_with?("!", "?") || ITERATORS.include?(name) || !bang?(klass, name)

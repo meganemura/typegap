@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Typegap keeps nil guards on group keys from `Array#first` or `Array#last` when iterating the hash returned by `group_by`.
+
 - Directory arguments now select the Ruby files Steep checks below them. Previously a directory alone silently selected no files.
 - Guards remain valid when several lookups precede their checks or when a conditional fallback can return nil.
 

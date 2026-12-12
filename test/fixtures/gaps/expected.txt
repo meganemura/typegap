@@ -1,3 +1,7 @@
+lib/groups.rb:6:7: UnreachableBranch: The branch is unreachable
+lib/groups.rb:6:10: UnnecessaryNilCheck: `key` is `::String`, never nil, so this check is always the same
+lib/groups.rb:12:7: UnreachableBranch: The branch is unreachable
+lib/groups.rb:12:10: UnnecessaryNilCheck: `group` is `::Array[::Array[::String]]`, never nil, so this check is always the same
 lib/shop.rb:13:7: PredicateReturnType: `ready?` ends with `?` but returns `::String`; return bool or rename it
 lib/shop.rb:14:7: PreferReturnSelfType: `chain` returns `self` but its type says `Shop`; `-> self` keeps the subclass type
 lib/shop.rb:27:5: DeprecatedReference: The method is deprecated: use size

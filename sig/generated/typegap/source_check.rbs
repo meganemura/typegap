@@ -77,6 +77,17 @@ module Typegap
     # : (untyped assignment, Array[untyped] statements, Integer start) -> void
     def mark_hidden_read: (untyped assignment, Array[untyped] statements, Integer start) -> void
 
+    # Hash iteration yields the actual group_by keys. A missing array
+    # element can therefore reach the key parameter, but never the group.
+    # : (untyped block, Symbol? local, untyped groups) -> void
+    def mark_group_key: (untyped block, Symbol? local, untyped groups) -> void
+
+    # : (untyped node, Symbol name) -> bool
+    def mentions_local?: (untyped node, Symbol name) -> bool
+
+    # : (untyped groups) -> bool
+    def missing_group_key?: (untyped groups) -> bool
+
     # The caller may read several inputs before guarding each one. Keep
     # tracking a lookup across simple assignments and unrelated guards.
     # : (Symbol name, Array[untyped] statements, Integer start) -> void

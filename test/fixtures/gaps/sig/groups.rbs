@@ -1,0 +1,3 @@
+class Groups
+  def run: (Array[Array[String]]) -> void
+end
