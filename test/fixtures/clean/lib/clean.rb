@@ -122,3 +122,17 @@ class Arguments
     args.slice!(index) || "missing"
   end
 end
+
+class Totals
+  def record(table, count)
+    held = @tables[table.name]
+    @tables[table.name] = held ? held + count : count
+  end
+
+  def date(parts)
+    year, month, day = parts[:year], parts[:month], parts[:day]
+    return unless year && month && day
+
+    year
+  end
+end

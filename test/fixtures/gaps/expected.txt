@@ -35,6 +35,10 @@ lib/shop.rb:62:8: FalseAssertion: Steep applies `::Array[::String]` to `name == 
 lib/shop.rb:75:17: OrReplacesFalse: `attrs` is `(::Hash[::String, ::Integer] | nil | bool)`; `||` replaces false as well as nil. Use `x.nil? ? default : x` to replace only nil
 lib/shop.rb:84:13: UnnecessarySafeNavigation: `owner` is `::String`, never nil, so `&.` is not needed
 lib/shop.rb:90:5: UnnecessaryNilCheck: `self.delete_at(index)` is `::String`, never nil, so this check is always the same
+lib/shop.rb:97:26: AlwaysTruthyCondition: `amount` is `::Integer`, never nil or false, so this condition is always true (0 and "" are true in Ruby)
+lib/shop.rb:97:44: UnreachableBranch: The branch is unreachable
+lib/shop.rb:102:5: AlwaysTruthyCondition: `year` is `::Integer`, never nil or false, so this condition is always true (0 and "" are true in Ruby)
+lib/shop.rb:102:19: UnreachableBranch: The branch is unreachable
 lib/wait.rb:3:14: UnnecessaryTypeAssertion: `begin` is already `(::Process::Status | :timeout)`, so the `#:` assertion can go
 sig/shop.rbs:22:3: GetterSetterMismatch: `size` returns `Integer` but `size=` takes `String`
 sig/shop.rbs:23:3: UnnecessaryTypeParameter: `pick` declares `[T]` but uses it 1 time(s); it ties nothing together, so `untyped` or `top` says the same

@@ -90,3 +90,15 @@ class Stock
     self.delete_at(index).nil?
   end
 end
+
+class Balances
+  def overwrite(totals, key)
+    amount = totals[key]
+    totals[amount = 1] = amount ? amount : 0
+  end
+
+  def fetch_pair(parts)
+    year, month = parts.fetch(:year), parts[:month]
+    year ? year : month
+  end
+end

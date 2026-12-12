@@ -56,3 +56,8 @@ class Stock
   def delete_at: (Integer) -> String
   def remove: (Integer) -> bool
 end
+
+class Balances
+  def overwrite: (Hash[Integer, Integer], Integer) -> Integer
+  def fetch_pair: (Hash[Symbol, Integer]) -> Integer
+end

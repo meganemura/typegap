@@ -56,3 +56,9 @@ class Arguments
   def text: (Array[String], Integer) -> String
   def take: (Array[String], Integer) -> String
 end
+
+class Totals
+  @tables: Hash[String, Integer]
+  def record: (Item, Integer) -> Integer
+  def date: (Hash[Symbol, Integer]) -> Integer?
+end

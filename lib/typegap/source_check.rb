@@ -174,14 +174,38 @@ module Typegap
     # read in the next expression, before any reassignment or new scope.
     #: (untyped assignment, untyped following) -> void
     def mark_hidden_read(assignment, following)
-      return unless assignment.type == :lvasgn
+      if assignment.type == :masgn
+        left, right = assignment.children
+        # A splat or nested target changes the pairing of names and values.
+        return unless left.type == :mlhs && right.type == :array && left.children.size == right.children.size
+        return unless left.children.all? { _1.type == :lvasgn } && right.children.none? { _1.type == :splat }
 
-      name, value = assignment.children
-      return unless hidden_value?(value)
+        names = left.children.map { _1.children.first }
+        return unless names.uniq == names
 
+        names.zip(right.children).each { |name, value| mark_first_read(name, following) if hidden_value?(value) }
+      elsif assignment.type == :lvasgn
+        name, value = assignment.children
+        mark_first_read(name, following) if hidden_value?(value)
+      end
+    end
+
+    #: (Symbol name, untyped following) -> void
+    def mark_first_read(name, following)
       read = following
       # In `result = x ? use(x) : fallback`, the guard runs before the write.
       read = read.children[1] if read.type == :lvasgn
+      # In table[key] = old ? old + value : value, skip only a receiver
+      # and index that cannot reassign the local before its guard.
+      if read&.type == :send && read.children[1] == :[]=
+        receiver, _, key, value = read.children
+        simple = %i[lvar ivar int sym str]
+        return unless read.children.size == 4 && receiver && simple.include?(receiver.type)
+        return unless simple.include?(key.type) ||
+          (key.type == :send && key.children.size == 2 && key.children.first && simple.include?(key.children.first.type))
+
+        read = value
+      end
       # In [index, owner&.name] the index cannot reassign owner. Stop at
       # the first expression that could, or at the local's first read.
       if read&.type == :array

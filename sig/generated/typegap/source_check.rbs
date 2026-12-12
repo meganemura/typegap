@@ -78,6 +78,9 @@ module Typegap
     # : (untyped assignment, untyped following) -> void
     def mark_hidden_read: (untyped assignment, untyped following) -> void
 
+    # : (Symbol name, untyped following) -> void
+    def mark_first_read: (Symbol name, untyped following) -> void
+
     # Steep can keep bool after a negated guard ending in next. Follow
     # only the immediate default so an intervening write cannot invalidate it.
     # : (untyped guard, untyped following) -> void
