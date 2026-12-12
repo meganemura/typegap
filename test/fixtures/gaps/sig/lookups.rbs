@@ -1,0 +1,3 @@
+class Lookups
+  def first_claim: () -> nil
+end

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Typegap keeps guards on lookup results inside parenthesized expressions, including those with type assertions.
+
 - Typegap keeps nil guards on group keys from `Array#first` or `Array#last` when iterating the hash returned by `group_by`.
 
 - Directory arguments now select the Ruby files Steep checks below them. Previously a directory alone silently selected no files.

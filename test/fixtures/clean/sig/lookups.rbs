@@ -1,0 +1,4 @@
+class Lookups
+  def first_claim: (Object) -> untyped
+  def asserted: (Object) -> untyped
+end

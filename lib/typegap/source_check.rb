@@ -310,7 +310,10 @@ module Typegap
             (item.type == :lvar && item.children.first == name)
         end
       end
-      while read && %i[if while until and or send csend].include?(read.type)
+      # Parentheses and a type assertion around a guard do not change
+      # which local it reads. A sequence can write the local first.
+      while read && (%i[if while until and or send csend assertion].include?(read.type) ||
+                     (read.type == :begin && read.children.size == 1))
         read = read.children[0]
       end
       @untrusted[read] = true if read&.type == :lvar && read.children[0] == name
