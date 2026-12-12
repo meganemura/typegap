@@ -50,7 +50,7 @@ $ bundle exec typegap --rules           # 全ルールと、元にした typescr
 | UnnecessaryNilCheck | 型に nil を含まない値に対する `nil?` や `== nil` | no-unnecessary-condition |
 | AlwaysTruthyCondition | 型から見て nil にも false にもならない条件式 | strict-boolean-expressions |
 | UnnecessaryDefault | `x` が nil にも false にもならない場合の `x \|\| default` | no-unnecessary-condition |
-| OrReplacesFalse | `x` が false になり得る場合の `x \|\| default`（`\|\|` は false も既定値に置き換える） | prefer-nullish-coalescing |
+| OrReplacesFalse | `x` が false になり得る場合の `x \|\| default`（`\|\|` は false も既定値に置き換える）。未リリース版では、ローカル変数が false のときに `next` で処理を飛ばす条件分岐の直後に、その変数に既定値を指定しても報告しません。 | prefer-nullish-coalescing |
 | UnnecessaryTypeCheck | 型だけで結果がわかる `is_a?`、`kind_of?`、`Class === x`、`respond_to?` | no-unnecessary-condition |
 | UnnecessaryBooleanCompare | `bool` に対する `== true` | no-unnecessary-boolean-literal-compare |
 | UnnecessaryConversion | すでに変換先のクラスに属する値への `.to_s`、`"#{x}"`、`Integer(x)` | no-unnecessary-type-conversion |
@@ -91,6 +91,10 @@ RBS のコアライブラリの型定義には、実際には nil を返すこ�
 
 未リリース版では、nil を返す可能性のあるこうしたメソッドの戻り値やインスタンス変数をローカル変数に代入し、直後にその変数をチェックする場合も、不要な判定として報告しません。
 たとえば、`decoder = table[:decoder]` の直後に `result = decoder ? decoder.succ : 0` と書いた場合の条件判定が該当します。
+条件式の一方の分岐で値を取得する場合も同じです。
+たとえば、`count = snapshot ? snapshot["omitted"] : 0` の直後に `count if count&.positive?` と書いても、不要な nil チェックとして報告しません。
+無名のクラスやモジュールでは `Module#name` が `nil` を返すため、`error.class.name || error.class.to_s` のように代替値を指定することもできます。
+プロジェクト独自の `name` メソッドが `String` を返すと宣言されている場合、この例外は適用されません。
 
 ## 必要なもの
 

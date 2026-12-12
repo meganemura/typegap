@@ -48,7 +48,7 @@ $ bundle exec typegap --rules           # every rule and the typescript-eslint r
 | UnnecessaryNilCheck | `nil?`, `== nil` on a value whose type has no nil | no-unnecessary-condition |
 | AlwaysTruthyCondition | a condition whose type is never nil or false | strict-boolean-expressions |
 | UnnecessaryDefault | `x \|\| default` where `x` is never nil or false | no-unnecessary-condition |
-| OrReplacesFalse | `x \|\| default` where `x` can be false, which `\|\|` replaces too | prefer-nullish-coalescing |
+| OrReplacesFalse | `x \|\| default` when `x` can be false, since `\|\|` replaces false too. In the unreleased version, the rule skips this check for a local variable immediately after a guard that skips false values with `next`. | prefer-nullish-coalescing |
 | UnnecessaryTypeCheck | `is_a?`, `kind_of?`, `Class === x`, `respond_to?` the type already answers | no-unnecessary-condition |
 | UnnecessaryBooleanCompare | `== true` on a `bool` | no-unnecessary-boolean-literal-compare |
 | UnnecessaryConversion | `.to_s`, `"#{x}"`, `Integer(x)` on a value of that class | no-unnecessary-type-conversion |
@@ -88,6 +88,9 @@ It also stays silent on `untyped`, a type variable, `self`, and an alias Steep d
 
 In the unreleased version, this protection also covers a local variable checked immediately after you assign one of these potentially nil lookup results or an instance variable to it.
 For example, after `decoder = table[:decoder]`, typegap keeps the guard in `result = decoder ? decoder.succ : 0`.
+This also applies when one branch of a conditional performs the lookup, as in `count = snapshot ? snapshot["omitted"] : 0` followed by `count if count&.positive?`.
+An anonymous class or module can return `nil` from `Module#name`, so typegap also accepts a fallback such as `error.class.name || error.class.to_s`.
+This exception does not apply to a project's own `name` method that promises a `String`.
 
 ## Requirements
 
