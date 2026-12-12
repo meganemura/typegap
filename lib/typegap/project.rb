@@ -32,8 +32,11 @@ module Typegap
     def each_typing(paths = [], &block)
       load
       wanted = paths.map { relative(_1) }
+      # Match the Steepfile's own source list. A trailing slash keeps
+      # lib_extra out of lib, and overlapping selections visit a file once.
+      prefixes = wanted.map { _1 == "." ? "" : "#{_1}/" }
       source_paths.each do |path|
-        next unless wanted.empty? || wanted.include?(path.to_s)
+        next unless wanted.empty? || wanted.include?(path.to_s) || path.to_s.start_with?(*prefixes)
 
         target = @steep.target_for_source_path(path) or next
         @service.typecheck_source(path: path, target: target)
@@ -74,7 +77,8 @@ module Typegap
     #: (String) -> String
     def relative(path)
       full = File.expand_path(path, Dir.pwd)
-      full.start_with?("#{@root}/") ? full.delete_prefix("#{@root}/") : path
+      full = File.expand_path(path, @root) unless full == @root || full.start_with?("#{@root}/")
+      full == @root ? "." : full.delete_prefix("#{@root}/")
     end
   end
 end

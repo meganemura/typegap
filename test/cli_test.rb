@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "fileutils"
 require "stringio"
 require "tmpdir"
 
@@ -40,6 +41,37 @@ class CLITest < Minitest::Test
       _, out, = run_cli("--only", "GetterSetterMismatch,PreferFind", "lib/shop.rb")
       assert_equal ["lib/shop.rb:54:5: PreferFind"], out.lines.map { _1.split(": ").first(2).join(": ") }
     end
+  end
+
+  def test_directories_select_only_checked_descendants_without_duplicates
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "Steepfile"), <<~RUBY)
+        target :app do
+          check "lib", "lib_extra"
+          ignore "lib/ignored.rb"
+          signature "sig"
+        end
+      RUBY
+      Dir.mkdir(File.join(dir, "sig"))
+      %w[lib/sub/item lib/ignored lib_extra/other].each do |stem|
+        name = File.basename(stem).capitalize
+        FileUtils.mkdir_p(File.join(dir, File.dirname(stem)))
+        File.write(File.join(dir, "#{stem}.rb"), "class #{name}\n  def ready? = 'yes'\nend\n")
+        File.write(File.join(dir, "sig", "#{name}.rbs"), "class #{name}\n  def ready?: () -> String\nend\n")
+      end
+      args = ["--root", dir, "--only", "PredicateReturnType"]
+      status, out, = run_cli(*args, "lib")
+      assert_equal 1, status
+      assert_equal ["lib/sub/item.rb"], out.lines.map { _1.split(":").first }
+      _, mixed, = run_cli(*args, "lib/", "lib/sub/item.rb", File.join(dir, "lib_extra"))
+      assert_equal %w[lib/sub/item.rb lib_extra/other.rb], mixed.lines.map { _1.split(":").first }
+    end
+  end
+
+  def test_the_project_directory_still_skips_signature_findings
+    status, out, = run_cli("--root", File.join(Fixtures::DIR, "gaps"), "--only", "GetterSetterMismatch,PreferFind", ".")
+    assert_equal 1, status
+    assert_equal ["lib/shop.rb:54:5: PreferFind"], out.lines.map { _1.split(": ").first(2).join(": ") }
   end
 
   def test_an_unknown_rule_exits_2

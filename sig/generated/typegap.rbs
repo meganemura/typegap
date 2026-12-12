@@ -3,8 +3,8 @@
 # typegap reports where a Ruby project's RBS types and its code disagree, on
 # the typing Steep infers. It ports the type-aware rules of typescript-eslint.
 module Typegap
-  # Every finding in a project, sorted by place. `paths` limits the Ruby files
-  # read; signature files are read only when no path is given.
+  # Every finding in a project, sorted by place. Paths select Ruby files
+  # or directories. Signature files are read only when no path is given.
   #
   # @rbs root: String
   # @rbs paths: Array[String]

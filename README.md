@@ -35,6 +35,7 @@ A CI job can run it after `steep check`.
 ```console
 $ bundle exec typegap --json            # one JSON object per finding
 $ bundle exec typegap lib/shop.rb       # only these Ruby files (signature files are skipped)
+$ bundle exec typegap lib/              # checked Ruby files under lib/ (signature files are skipped)
 $ bundle exec typegap --only CaseExhaustiveness,SortWithoutComparable
 $ bundle exec typegap --except UnusedResult
 $ bundle exec typegap --rules           # every rule and the typescript-eslint rule it follows

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Directory arguments now select the Ruby files Steep checks below them. Previously a directory alone silently selected no files.
 - Guards remain valid when several lookups precede their checks or when a conditional fallback can return nil.
 
 - Typegap keeps guards on missing lookup results after parallel assignment and when updating a table at a simple index.

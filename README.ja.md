@@ -37,6 +37,7 @@ CI では `steep check` のあとに動かせます。
 ```console
 $ bundle exec typegap --json            # 1 件ずつ JSON で出す
 $ bundle exec typegap lib/shop.rb       # この Ruby ファイルだけ見る(シグネチャのファイルは見ない)
+$ bundle exec typegap lib/              # lib/ 配下にある検査対象の Ruby ファイルだけを見る
 $ bundle exec typegap --only CaseExhaustiveness,SortWithoutComparable
 $ bundle exec typegap --except UnusedResult
 $ bundle exec typegap --rules           # 全ルールと、元にした typescript-eslint のルール
