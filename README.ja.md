@@ -44,21 +44,49 @@ $ bundle exec typegap --rules           # 全ルールと、元にした typescr
 
 ## ルール
 
-ルールの一覧は [README.md](README.md#rules) の表にあります。
-UntypedCall だけは既定で止めています。
-多くのプロジェクトでは件数が多すぎて一覧として読めないので、型がどこで途切れているかを見たいときに `--only UntypedCall` で動かします。
+| ルール | 検出対象 | 対応する typescript-eslint ルール |
+| --- | --- | --- |
+| UnnecessarySafeNavigation | 型に nil を含まない値に対する `&.` | no-unnecessary-condition |
+| UnnecessaryNilCheck | 型に nil を含まない値に対する `nil?` や `== nil` | no-unnecessary-condition |
+| AlwaysTruthyCondition | 型から見て nil にも false にもならない条件式 | strict-boolean-expressions |
+| UnnecessaryDefault | `x` が nil にも false にもならない場合の `x \|\| default` | no-unnecessary-condition |
+| OrReplacesFalse | `x` が false になり得る場合の `x \|\| default`（`\|\|` は false も既定値に置き換える） | prefer-nullish-coalescing |
+| UnnecessaryTypeCheck | 型だけで結果がわかる `is_a?`、`kind_of?`、`Class === x`、`respond_to?` | no-unnecessary-condition |
+| UnnecessaryBooleanCompare | `bool` に対する `== true` | no-unnecessary-boolean-literal-compare |
+| UnnecessaryConversion | すでに変換先のクラスに属する値への `.to_s`、`"#{x}"`、`Integer(x)` | no-unnecessary-type-conversion |
+| RestrictInterpolation | nil、コレクション、独自の `to_s` がないオブジェクトの文字列展開 | restrict-template-expressions |
+| CaseExhaustiveness | リテラルやクラスの共用体型に対し、一部の型を処理せず `else` もない `case` | switch-exhaustiveness-check |
+| ImpossibleLiteralComparison | 型が取り得ないリテラルとの `==` 比較 | no-unsafe-enum-comparison |
+| UnusedResult | `strip`、`map`、`sort` などが返すコピーを使わずに破棄する処理 | no-floating-promises |
+| VoidValueUsed | 戻り値の型が `void` のメソッドの結果を使用する処理 | no-confusing-void-expression |
+| UnnecessaryTypeAssertion | 推論された型をそのまま繰り返す `#:` 型アサーション | no-unnecessary-type-assertion |
+| NilDroppingAssertion | 確認せずに型から nil を取り除く `#:` 型アサーション | no-unsafe-type-assertion |
+| SortWithoutComparable | `<=>` で相互に比較できない要素に対する `sort`、`min`、`max` | require-array-sort-compare |
+| PreferFind | `select { }.first` | prefer-find |
+| MisusedSplat | Hash に対する `*` | no-misused-spread |
+| PredicateReturnType | 名前が `?` で終わるのに `bool` を返さないメソッド | naming-convention |
+| PreferReturnSelfType | `self` を返すのに戻り値の型がクラス名になっているメソッド | prefer-return-this-type |
+| UnreachableBranch | `steep check` が既定で非表示にする、到達不能な分岐についての Steep のヒント | no-unnecessary-condition |
+| DeprecatedReference | `%a{deprecated}` が付いたメソッドの呼び出し | no-deprecated |
+| RedundantTypeConstituents | シグネチャ内の `String \| untyped`、`String \| String`、`bool \| true`、`String??` | no-redundant-type-constituents |
+| UnnecessaryTypeParameter | 1 回しか使われないメソッドの型パラメーター | no-unnecessary-type-parameters |
+| GetterSetterMismatch | 型が一致しない同名のゲッターとセッター | related-getter-setter-pairs |
+| BareId | 専用の ID 型（`order_id` なら `Order::Id` または `OrderId`、`id` なら `<class>::Id`）を宣言済みなのに、シグネチャで `id` や `*_id` が `Integer` または `String`（UUID）のままの箇所 | なし（TypeScript では ID ごとの型を手動で区別するため） |
+| UntypedCall （既定では無効） | `untyped` の値に対する各呼び出し | no-unsafe-call |
 
-BareId は、sig で `id` や `*_id` が `Integer` か `String`(UUID)のままの場所を報告します。
-プロジェクトがその ID の型(`order_id` なら `Order::Id` か `OrderId`、`id` ならそのクラスの `Id`)を宣言しているときだけ報告します。
-ID の型をまだ持たないプロジェクトには何も言いません。
+UntypedCall は多くのプロジェクトで報告件数が膨大になるため、既定では無効です。
+型情報がどこで途切れるかを調べるときは `--only UntypedCall` で実行します。
 
-## typegap が信じないもの
+BareId はプロジェクトで ID 型を宣言するまで何も報告しません。
+たとえば `Order::Id` を宣言した後も `sig/` に `order_id: Integer` や `order_id: String` が残っていると、そこで注文 ID と他の整数や文字列を取り違える可能性があります。
 
-RBS の core は、nil を返すことがあるのに nil にならない型をつけているメソッドがあります。
-たとえば、ない鍵を引いた `Hash#[]` や、空の配列の `Array#first` です。
-インスタンス変数も、代入される前は型にかかわらず nil です。
-ここで型を信じると、コードを守っている nil の確かめを報告してしまうので、typegap はこれらの値については何も言いません。
-`untyped`、型変数、`self`、Steep が展開しなかった別名についても何も言いません。
+## 型情報だけで判定しないケース
+
+RBS のコアライブラリの型定義には、実際には nil を返すことがあるのに戻り値の型に nil が含まれないメソッドがあります。
+たとえば、存在しないキーを指定した `Hash#[]` や、空の配列に対する `Array#first` です。
+インスタンス変数も、代入前は型にかかわらず nil です。
+これらの値については、安全のために必要な nil チェックを誤って報告しないよう、検出対象から除外します。
+`untyped`、型変数、`self`、Steep が展開しなかった型エイリアスも対象外です。
 
 ## 必要なもの
 
