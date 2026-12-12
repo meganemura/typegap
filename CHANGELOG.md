@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A nil check after a lookup also works when its result is assigned, as in `value = table[key]` followed by `result = value ? value.next : 0`.
+
 - A guard immediately after `item = items.first` can now check `item` for nil without a false finding. The same applies to other calls that can return nil despite their signatures and to instance variables.
 
 ## [0.2.0] - 2026-12-11

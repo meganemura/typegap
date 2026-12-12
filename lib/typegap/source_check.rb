@@ -135,6 +135,8 @@ module Typegap
                     (value&.type == :send && NIL_HIDING_CALLS.include?(value.children[1]))
 
       read = following
+      # In `result = x ? use(x) : fallback`, the guard runs before the write.
+      read = read.children[1] if read.type == :lvasgn
       while read && %i[if while until and or send csend].include?(read.type)
         read = read.children[0]
       end

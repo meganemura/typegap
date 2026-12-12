@@ -34,6 +34,9 @@ class Clean
     value&.succ
     head = items.first
     puts head if head && head.empty?
+    decoder = table[:decoder]
+    result = decoder ? decoder.succ : 0
+    puts result
     puts "none" if table[:a].nil?
     # An instance variable can be nil before it is set, whatever its type says.
     @cache ||= name
