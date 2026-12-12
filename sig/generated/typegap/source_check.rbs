@@ -303,6 +303,12 @@ module Typegap
     # : (untyped, Array[untyped]) -> bool
     def covered?: (untyped, Array[untyped]) -> bool
 
+    # When an array yields a union of arrays and tuples, Steep can give
+    # the first parameter the whole row and the second nil. Ruby unpacks
+    # the row, so even the first parameter may be missing.
+    # : (untyped block, untyped collection) -> void
+    def mark_destructured_rows: (untyped block, untyped collection) -> void
+
     # @rbs node: untyped
     # @rbs parent: untyped
     # : (untyped, untyped) -> void

@@ -61,6 +61,7 @@ module Steep
       class Instance end
       class Class end
       class Var end
+      class Tuple end
       class Union
         def types: () -> Array[untyped]
       end

@@ -319,19 +319,25 @@ module Typegap
 
         read = value
       end
-      # In [index, owner&.name] the index cannot reassign owner. Stop at
-      # the first expression that could, or at the local's first read.
-      if read&.type == :array
-        read = read.children.find do |item|
-          !%i[int float str sym true false nil lvar].include?(item.type) ||
-            (item.type == :lvar && item.children.first == name)
+      # A guard can be inside a receiver, as in [x && label].compact.
+      # Parentheses and type assertions do not change the order of reads.
+      while read
+        case read.type
+        when :array
+          # Skip only expressions that cannot reassign the local.
+          read = read.children.find do |item|
+            !%i[int float str sym true false nil lvar].include?(item.type) ||
+              (item.type == :lvar && item.children.first == name)
+          end
+        when :begin
+          break unless read.children.size == 1
+
+          read = read.children.first
+        when :if, :while, :until, :and, :or, :send, :csend, :assertion
+          read = read.children.first
+        else
+          break
         end
-      end
-      # Parentheses and a type assertion around a guard do not change
-      # which local it reads. A sequence can write the local first.
-      while read && (%i[if while until and or send csend assertion].include?(read.type) ||
-                     (read.type == :begin && read.children.size == 1))
-        read = read.children[0]
       end
       @untrusted[read] = true if read&.type == :lvar && read.children[0] == name
     end
@@ -857,6 +863,30 @@ module Typegap
 
     # --- blocks, assertions, splats ---
 
+    # When an array yields a union of arrays and tuples, Steep can give
+    # the first parameter the whole row and the second nil. Ruby unpacks
+    # the row, so even the first parameter may be missing.
+    #: (untyped block, untyped collection) -> void
+    def mark_destructured_rows(block, collection)
+      return unless block.type == :block
+
+      _, args, body = block.children
+      first, second = args.children
+      return unless first&.type == :arg && second&.type == :arg && body
+      return unless members(collection).all? { instance_name(_1) == "::Array" }
+      return unless nil_type?(raw_type(second))
+
+      rows = members(raw_type(first))
+      return unless rows.any? { instance_name(_1) == "::Array" } && rows.any? { _1.is_a?(Steep::AST::Types::Tuple) }
+
+      name = first.children.first
+      if body.type == :begin
+        mark_guards(name, body.children, 0)
+      else
+        mark_first_read(name, body)
+      end
+    end
+
     # @rbs node: untyped
     # @rbs parent: untyped
     #: (untyped, untyped) -> void
@@ -865,7 +895,9 @@ module Typegap
       return unless send.type == :send
 
       receiver, name = send.children
-      klass = receiver ? instance_name(type_of(receiver)) : nil
+      collection = type_of(receiver)
+      mark_destructured_rows(node, collection)
+      klass = instance_name(collection)
       return unless klass
 
       mark_group_key(node, nil, receiver) if klass == "::Hash"

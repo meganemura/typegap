@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Typegap keeps guards on the first block parameter when an array yields a mix of arrays and tuples that Ruby unpacks.
+
 - Typegap keeps guards on lookup results inside parenthesized expressions, including those with type assertions.
 - A conditional exit such as `return if value && conflict?(value)` no longer makes a later nil check on a lookup result look redundant.
 
