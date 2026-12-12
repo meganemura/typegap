@@ -87,7 +87,8 @@ An instance variable is nil before it is set, whatever its type says.
 typegap stays silent on a value from these, because trusting the type there would report the very nil check that keeps the code safe.
 It also stays silent on `untyped`, a type variable, `self`, and an alias Steep did not expand.
 
-In the unreleased version, this protection also covers a local variable checked immediately after you assign one of these potentially nil lookup results or an instance variable to it.
+In the unreleased version, typegap also preserves nil checks on local variables assigned a potentially nil lookup result or the value of an instance variable.
+You can assign several lookup results in succession or in parallel before checking them.
 For example, after `decoder = table[:decoder]`, typegap keeps the guard in `result = decoder ? decoder.succ : 0`.
 This also applies when one branch of a conditional performs the lookup, as in `count = snapshot ? snapshot["omitted"] : 0` followed by `count if count&.positive?`.
 An anonymous class or module can return `nil` from `Module#name`, so typegap also accepts a fallback such as `error.class.name || error.class.to_s`.
