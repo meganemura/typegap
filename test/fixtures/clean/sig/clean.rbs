@@ -62,3 +62,10 @@ class Totals
   def record: (Item, Integer) -> Integer
   def date: (Hash[Symbol, Integer]) -> Integer?
 end
+
+class Inputs
+  def pair: (Array[String]) -> [String, String]
+  def summary: (Hash[Symbol, Integer], Symbol) -> [Integer, Integer, String]
+  def column?: (MatchData, Array[String]?) -> bool
+  def rule: (Hash[Symbol, ^(Integer) -> bool], Symbol, bool) -> bool
+end

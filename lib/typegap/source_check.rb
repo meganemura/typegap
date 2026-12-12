@@ -87,8 +87,9 @@ module Typegap
       check(node, parent, nesting, singleton)
       case node.type
       when :begin, :kwbegin
-        node.children.each_cons(2) do |previous, following|
-          mark_hidden_read(previous, following)
+        node.children.each_with_index do |previous, index|
+          following = node.children[index + 1] or break
+          mark_hidden_read(previous, node.children, index + 1)
           mark_guarded_default(previous, following) if previous.type == :if
         end
         node.children.each { walk(_1, node, nesting, singleton) }
@@ -141,8 +142,15 @@ module Typegap
       return false unless node
       return true if @untrusted[node] || node.type == :ivar
       return node.children.drop(1).any? { hidden_value?(_1) } if node.type == :if
-      # In a chain of defaults only the final fallback can supply nil.
-      return hidden_value?(node.children.last) if node.type == :or
+      # A conditional fallback can itself fall through, even when the
+      # lookup on the left has a non-nullable signature.
+      if node.type == :or
+        left, fallback = node.children
+        fallback = fallback.children.first while fallback.type == :begin && fallback.children.size == 1
+        return true if fallback.type == :if && fallback.children.drop(1).include?(nil) && hidden_value?(left)
+
+        return hidden_value?(fallback)
+      end
       return false unless %i[send csend].include?(node.type)
 
       receiver, method = node.children
@@ -170,10 +178,9 @@ module Typegap
     end
 
     # In `x = items.first; return unless x`, the guard needs the same
-    # protection as `return unless items.first`. Only follow the first
-    # read in the next expression, before any reassignment or new scope.
-    #: (untyped assignment, untyped following) -> void
-    def mark_hidden_read(assignment, following)
+    # protection as `return unless items.first`.
+    #: (untyped assignment, Array[untyped] statements, Integer start) -> void
+    def mark_hidden_read(assignment, statements, start)
       if assignment.type == :masgn
         left, right = assignment.children
         # A splat or nested target changes the pairing of names and values.
@@ -183,18 +190,45 @@ module Typegap
         names = left.children.map { _1.children.first }
         return unless names.uniq == names
 
-        names.zip(right.children).each { |name, value| mark_first_read(name, following) if hidden_value?(value) }
+        names.zip(right.children).each { |name, value| mark_guards(name, statements, start) if hidden_value?(value) }
       elsif assignment.type == :lvasgn
         name, value = assignment.children
-        mark_first_read(name, following) if hidden_value?(value)
+        mark_guards(name, statements, start) if hidden_value?(value)
       end
+    end
+
+    # The caller may read several inputs before guarding each one. Keep
+    # tracking a lookup across simple assignments and unrelated guards.
+    #: (Symbol name, Array[untyped] statements, Integer start) -> void
+    def mark_guards(name, statements, start)
+      start.upto(statements.size - 1) do |index|
+        statement = statements[index]
+        mark_first_read(name, statement)
+        case statement.type
+        when :lvasgn, :masgn
+          break if invalidates_lookup?(statement, name)
+        when :if
+          break if invalidates_lookup?(statement, name, reads: true)
+        else
+          break
+        end
+      end
+    end
+
+    #: (untyped node, Symbol name, ?reads: bool) -> bool
+    def invalidates_lookup?(node, name, reads: false)
+      return false unless node.is_a?(Parser::AST::Node)
+      return true if BLOCKS.include?(node.type) || %i[def defs class module for match_pattern match_pattern_p].include?(node.type)
+      return true if (node.type == :lvasgn || (reads && node.type == :lvar)) && node.children.first == name
+
+      node.children.any? { invalidates_lookup?(_1, name, reads: reads) }
     end
 
     #: (Symbol name, untyped following) -> void
     def mark_first_read(name, following)
       read = following
       # In `result = x ? use(x) : fallback`, the guard runs before the write.
-      read = read.children[1] if read.type == :lvasgn
+      read = read.children[1] if %i[lvasgn masgn].include?(read.type)
       # In table[key] = old ? old + value : value, skip only a receiver
       # and index that cannot reassign the local before its guard.
       if read&.type == :send && read.children[1] == :[]=

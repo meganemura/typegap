@@ -73,10 +73,17 @@ module Typegap
     def hidden_value?: (untyped) -> bool
 
     # In `x = items.first; return unless x`, the guard needs the same
-    # protection as `return unless items.first`. Only follow the first
-    # read in the next expression, before any reassignment or new scope.
-    # : (untyped assignment, untyped following) -> void
-    def mark_hidden_read: (untyped assignment, untyped following) -> void
+    # protection as `return unless items.first`.
+    # : (untyped assignment, Array[untyped] statements, Integer start) -> void
+    def mark_hidden_read: (untyped assignment, Array[untyped] statements, Integer start) -> void
+
+    # The caller may read several inputs before guarding each one. Keep
+    # tracking a lookup across simple assignments and unrelated guards.
+    # : (Symbol name, Array[untyped] statements, Integer start) -> void
+    def mark_guards: (Symbol name, Array[untyped] statements, Integer start) -> void
+
+    # : (untyped node, Symbol name, ?reads: bool) -> bool
+    def invalidates_lookup?: (untyped node, Symbol name, ?reads: bool) -> bool
 
     # : (Symbol name, untyped following) -> void
     def mark_first_read: (Symbol name, untyped following) -> void

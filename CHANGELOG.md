@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Guards remain valid when several lookups precede their checks or when a conditional fallback can return nil.
+
 - Typegap keeps guards on missing lookup results after parallel assignment and when updating a table at a simple index.
 - Typegap keeps nil checks and fallbacks after `Array#delete_at` and single-index `Array#slice!` calls that can miss the array.
 - Typegap keeps assertions that preserve a literal returned by a rescue clause. It still reports them when both branches already have the asserted types.

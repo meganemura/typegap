@@ -61,3 +61,8 @@ class Balances
   def overwrite: (Hash[Integer, Integer], Integer) -> Integer
   def fetch_pair: (Hash[Symbol, Integer]) -> Integer
 end
+
+class Changes
+  def overwrite: (Array[String]) -> String
+  def default: (Array[String]) -> bool
+end

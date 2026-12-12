@@ -102,3 +102,16 @@ class Balances
     year ? year : month
   end
 end
+
+class Changes
+  def overwrite(items)
+    item = items.shift
+    other = (item = "fixed")
+    item ? other : "empty"
+  end
+
+  def default(items)
+    item = items.shift || "fixed"
+    item.nil?
+  end
+end

@@ -136,3 +136,33 @@ class Totals
     year
   end
 end
+
+class Inputs
+  def pair(args)
+    a = args.shift
+    b = args.shift
+    raise "missing A" unless a
+    raise "missing B" unless b
+    [a, b]
+  end
+
+  def summary(counts, key)
+    count = counts[key]
+    rows, pairs = count ? [count, count * 2] : [0, 0]
+    shown = count ? count.to_s : "missing"
+    [rows, pairs, shown]
+  end
+
+  def column?(match, columns)
+    table, column = match[1], match[2]
+    return false unless columns && columns.include?(table)
+
+    column.nil? || columns.include?(column)
+  end
+
+  def rule(rules, key, enabled)
+    handler = rules[key] || (->(n) { n.positive? } if enabled)
+    raise "missing rule" unless handler
+    handler.call(1)
+  end
+end
