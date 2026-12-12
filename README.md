@@ -85,6 +85,9 @@ An instance variable is nil before it is set, whatever its type says.
 typegap stays silent on a value from these, because trusting the type there would report the very nil check that keeps the code safe.
 It also stays silent on `untyped`, a type variable, `self`, and an alias Steep did not expand.
 
+In the unreleased version, this protection also covers a local variable checked immediately after you assign one of these potentially nil lookup results or an instance variable to it.
+For example, after `decoder = table[:decoder]`, typegap keeps the guard in `result = decoder ? decoder.succ : 0`.
+
 ## Requirements
 
 Ruby 3.3 or later, and Steep 2.1.
