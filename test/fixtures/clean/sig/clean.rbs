@@ -40,3 +40,9 @@ end
 class Mappings
   def defaults: (Array[String | Hash[String, Integer] | nil | bool]) -> Array[untyped]
 end
+
+class FailureDetails
+  def omitted: (Hash[String, untyped]?) -> Integer?
+  def label: (Exception) -> String
+  def module_label: (Module) -> String
+end

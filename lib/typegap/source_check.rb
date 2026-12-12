@@ -133,6 +133,32 @@ module Typegap
 
     # --- types ---
 
+    # A conditional can hide a missing lookup when Steep keeps only the
+    # other arm's type, as in `count = data ? data[key] : 0`.
+    # @rbs node: untyped
+    #: (untyped) -> bool
+    def hidden_value?(node)
+      return false unless node
+      return true if @untrusted[node] || node.type == :ivar
+      return node.children.drop(1).any? { hidden_value?(_1) } if node.type == :if
+      return false unless %i[send csend].include?(node.type)
+
+      receiver, method = node.children
+      return true if NIL_HIDING_CALLS.include?(method)
+      return false unless method == :name && receiver
+
+      # Only Module#name hides nil for anonymous modules and classes.
+      # A project's own #name can still promise a String.
+      members(raw_type(receiver)).any? do |type|
+        if type.is_a?(Steep::AST::Types::Name::Singleton)
+          singleton_definition(type.name.to_s)&.methods&.[](:name)&.defined_in&.to_s == "::Module"
+        else
+          name = instance_name(type)
+          name && method_owner(name, :name) == "::Module"
+        end
+      end
+    end
+
     # In `x = items.first; return unless x`, the guard needs the same
     # protection as `return unless items.first`. Only follow the first
     # read in the next expression, before any reassignment or new scope.
@@ -141,8 +167,7 @@ module Typegap
       return unless assignment.type == :lvasgn
 
       name, value = assignment.children
-      return unless value&.type == :ivar ||
-                    (value&.type == :send && NIL_HIDING_CALLS.include?(value.children[1]))
+      return unless hidden_value?(value)
 
       read = following
       # In `result = x ? use(x) : fallback`, the guard runs before the write.
@@ -205,10 +230,7 @@ module Typegap
     #: (untyped) -> untyped
     def type_of(node)
       return nil if node.nil?
-      return nil if @untrusted[node]
-      return nil if node.type == :send && NIL_HIDING_CALLS.include?(node.children[1])
-      # An instance variable read before it is set is nil whatever its annotation says.
-      return nil if node.type == :ivar
+      return nil if hidden_value?(node)
       # `x = h[k]` is as nil as `h[k]`.
       return type_of(node.children.last) if node.type == :lvasgn && node.children.size == 2
       return type_of(node.children[0]) if node.type == :begin && node.children.size == 1
@@ -815,9 +837,7 @@ module Typegap
     #: (untyped) -> bool
     def reads_untrusted_type?(node)
       return false unless node.is_a?(Parser::AST::Node)
-      return true if @untrusted[node]
-      return true if node.type == :ivar
-      return true if %i[send csend].include?(node.type) && NIL_HIDING_CALLS.include?(node.children[1])
+      return true if hidden_value?(node)
 
       node.children.any? { reads_untrusted_type?(_1) }
     end

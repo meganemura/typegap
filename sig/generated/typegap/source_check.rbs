@@ -66,6 +66,12 @@ module Typegap
     # : (untyped, untyped, Array[String], bool) -> void
     def check: (untyped, untyped, Array[String], bool) -> void
 
+    # A conditional can hide a missing lookup when Steep keeps only the
+    # other arm's type, as in `count = data ? data[key] : 0`.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def hidden_value?: (untyped) -> bool
+
     # In `x = items.first; return unless x`, the guard needs the same
     # protection as `return unless items.first`. Only follow the first
     # read in the next expression, before any reassignment or new scope.

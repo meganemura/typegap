@@ -84,3 +84,19 @@ class Mappings
     end
   end
 end
+
+class FailureDetails
+  def omitted(snapshot)
+    count = snapshot ? snapshot["omitted"] : 0
+    count if count&.positive?
+  end
+
+  def label(error)
+    error.class.name || error.class.to_s
+  end
+
+  def module_label(mod)
+    name = mod.name
+    name || mod.to_s
+  end
+end

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Typegap now keeps nil guards on conditional lookups and fallbacks for anonymous classes and modules.
 - `OrReplacesFalse` no longer reports a local immediately after a guard that skips false with `next`.
 - `FalseAssertion` shows which expression Steep gave an unrelated type. A `#:` after `if condition then []` can apply to the condition.
 
