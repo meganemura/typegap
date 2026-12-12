@@ -77,3 +77,10 @@ class Mappings
     end
   end
 end
+
+class Owners
+  def row(index, fallback, hits)
+    owner = hits.first || fallback
+    [index, owner&.upcase]
+  end
+end

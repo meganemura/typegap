@@ -47,3 +47,7 @@ end
 class Mappings
   def defaults: (Array[String | Hash[String, Integer] | nil | bool]) -> Array[untyped]
 end
+
+class Owners
+  def row: (Integer, String, Array[String]) -> [Integer, String]
+end

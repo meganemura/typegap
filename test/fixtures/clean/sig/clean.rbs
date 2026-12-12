@@ -46,3 +46,7 @@ class FailureDetails
   def label: (Exception) -> String
   def module_label: (Module) -> String
 end
+
+class Owners
+  def row: (Integer, Item?, Item?, Array[Item]) -> [Integer, String?]
+end

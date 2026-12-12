@@ -100,3 +100,10 @@ class FailureDetails
     name || mod.to_s
   end
 end
+
+class Owners
+  def row(index, own, named, hits)
+    owner = own || named || hits.first
+    [index, owner&.name]
+  end
+end

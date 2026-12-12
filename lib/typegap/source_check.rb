@@ -141,6 +141,8 @@ module Typegap
       return false unless node
       return true if @untrusted[node] || node.type == :ivar
       return node.children.drop(1).any? { hidden_value?(_1) } if node.type == :if
+      # In a chain of defaults only the final fallback can supply nil.
+      return hidden_value?(node.children.last) if node.type == :or
       return false unless %i[send csend].include?(node.type)
 
       receiver, method = node.children
@@ -172,6 +174,14 @@ module Typegap
       read = following
       # In `result = x ? use(x) : fallback`, the guard runs before the write.
       read = read.children[1] if read.type == :lvasgn
+      # In [index, owner&.name] the index cannot reassign owner. Stop at
+      # the first expression that could, or at the local's first read.
+      if read&.type == :array
+        read = read.children.find do |item|
+          !%i[int float str sym true false nil lvar].include?(item.type) ||
+            (item.type == :lvar && item.children.first == name)
+        end
+      end
       while read && %i[if while until and or send csend].include?(read.type)
         read = read.children[0]
       end
@@ -757,7 +767,20 @@ module Typegap
       return false unless node.is_a?(Parser::AST::Node)
       return true if %i[array hash nil true false int float str sym lambda block numblock].include?(node.type) || (node.type == :send && node.children[1] == :new)
       return node.children.drop(1).any? { hint_shaped?(_1) } if node.type == :if
-      return node.children.any? { hint_shaped?(_1) } if %i[begin or and].include?(node.type)
+      return node.children.any? { hint_shaped?(_1) } if %i[or and].include?(node.type)
+
+      # Only value-producing branches take the assertion's hint. In a
+      # rescue clause the exception list itself is an array, and must not
+      # hide a redundant assertion on a pair of already typed results.
+      case node.type
+      when :begin, :kwbegin, :resbody
+        return hint_shaped?(node.children.last)
+      when :ensure
+        return hint_shaped?(node.children.first)
+      when :rescue
+        body, *handlers, otherwise = node.children
+        return hint_shaped?(otherwise || body) || handlers.any? { hint_shaped?(_1) }
+      end
 
       false
     end

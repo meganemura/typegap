@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Typegap keeps assertions that preserve a literal returned by a rescue clause. It still reports them when both branches already have the asserted types.
+- A nil guard on a local in an array such as `[i, owner&.name]` is kept when the last fallback for `owner` can return nil, as in `own || named || hits.first`.
 - Typegap now keeps nil guards on conditional lookups and fallbacks for anonymous classes and modules.
 - `OrReplacesFalse` no longer reports a local immediately after a guard that skips false with `next`.
 - `FalseAssertion` shows which expression Steep gave an unrelated type. A `#:` after `if condition then []` can apply to the condition.
