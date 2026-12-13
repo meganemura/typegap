@@ -97,7 +97,7 @@ This exception does not apply to a project's own `name` method that promises a `
 
 ## Requirements
 
-Ruby 3.3 or later, and Steep 2.1.
+Ruby 3.4 or later, and Steep 2.1.
 typegap reads Steep's type check service, which is not a public API, so each typegap version allows one minor version of Steep.
 
 ## License

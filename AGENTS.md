@@ -36,7 +36,6 @@ Do not reference private tools, private repositories, or internal working docume
 ## Commands
 
 - `bundle exec bin/test` runs every test. `bundle exec bin/test test/rules_test.rb` runs one file.
-- `BUNDLE_WITHOUT=hegel:types bundle exec bin/test test/rules_test.rb test/cli_test.rb` runs on Ruby 3.3, which hegeltest does not support.
 - `bundle exec exe/typegap --root test/fixtures/gaps --only $(bundle exec exe/typegap --rules | cut -d: -f1 | cut -d' ' -f1 | paste -sd,) > test/fixtures/gaps/expected.txt` rewrites the golden output. Read the diff.
 - `bundle exec rbs-inline --output=sig/generated lib` writes `sig/generated/` from the comments in `lib/`.
 - `bundle exec steep check` checks `lib/` against `sig/` and `sig-deps/`. `bundle exec exe/typegap` runs typegap on itself.
